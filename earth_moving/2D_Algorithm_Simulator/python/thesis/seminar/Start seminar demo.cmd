@@ -1,2 +1,4 @@
 @echo off
-call "%~dp0Open interactive editor.cmd" "%~dp0scenarios\seminar_live_55.json"
+pushd "%~dp0..\.."
+call "Start simulator.cmd" "%~dp0scenarios\seminar_live_55.json"
+popd

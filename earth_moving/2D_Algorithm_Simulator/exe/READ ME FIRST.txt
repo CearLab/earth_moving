@@ -1,5 +1,5 @@
 2D ALGORITHM SIMULATOR — WINDOWS x64
-Standalone advisor edition — 15 November 2026
+Release — 2026-11-25
 
 1. Extract the ENTIRE ZIP to a folder on your computer.
 2. Double-click "2D Algorithm Simulator.exe".
@@ -12,6 +12,20 @@ mode, press T for a target route or H for staging, and Enter to execute.
 Display > controls heat, paths, vectors, visibility and update highlights.
 Parameters > changes the model settings. Clicking an empty cell clears preview.
 F1 opens the user guide. F2 opens the algorithm/mathematics guide.
+
+Analyze > starts offline distance analysis only when you press Analyze.
+Wide + Hwy lets the wide method choose direct target deliveries or highway
+transfers. Target only disables its transfers. The narrow Tom-like comparison
+ALWAYS uses target paths only (3-degree default); it never stages material.
+Hull comparison is optional for both methods. Each gets its own time budget.
+Parameters (shared) edits the same scene settings used by analysis. The highway
+path length factor defaults to 1.25, with Unlimited still available explicitly.
+Highway mode rebuilds target paths, heat and connectors after every push.
+Results separate target pushing, highway pushing and empty repositioning.
+Replay shows the selected sequence, changing heatmaps and staged piles.
+Analysis stays in a separate process; Cancel stops it. Editing never starts it.
+Spillage is unsupported in analysis. Bounds/gaps do not measure actual error;
+time-limited results are best found, not guaranteed globally optimal sequences.
 
 S saves the edited scene, screenshot and log into "Saved Scenarios" beside
 the executable. L loads the most recent saved scene. If the extracted folder

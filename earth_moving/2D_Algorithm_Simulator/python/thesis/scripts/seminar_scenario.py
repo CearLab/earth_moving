@@ -7,10 +7,11 @@ from env import SimulationEnv
 from shapely.geometry import Point
 import numpy as np
 
-def build(config, material=None):
+def build(config, material=None, *, target_only=False):
     target=config['target']
     e=SimulationEnv(grid_size=config['grid_size'],num_random_objects=0,
-        target_zone=Point(*target['center']).buffer(target['radius']),**config.get('planner',{}))
+        target_zone=Point(*target['center']).buffer(target['radius']),
+        pickup_mode=config.get('pickup_mode','waypoints'),**config.get('planner',{}))
     items=config['material'] if material is None else material
     seen=set()
     for x,y,n in items:
@@ -28,7 +29,8 @@ def build(config, material=None):
     e.min_spillage_threshold=spill.get('threshold',.03)
     enabled=spill.get('enabled',False)
     e.calculate_potential_field(enabled,visualize=False)
-    e.calculate_velocity_field();e.update_heat_map();e.calculate_path_to_highway(enabled)
+    if not target_only:
+        e.calculate_velocity_field();e.update_heat_map();e.calculate_path_to_highway(enabled)
     return e
 
 def material(e):return [[c.x,c.y,c.num_objects] for c in e.all_cells if c.num_objects]

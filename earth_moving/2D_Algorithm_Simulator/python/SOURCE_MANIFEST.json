@@ -1,208 +1,469 @@
 {
-  "date": "2026-11-18",
+  "date": "2026-11-25",
   "files": [
     {
       "path": "Hybrid Orchestrator/cell.py",
+      "bytes": 6303,
       "sha256": "f2f8f9cc0b946155ce223400453a6f3ba64c9fe5dbdf120c7c7bb8b85f07fad7"
     },
     {
       "path": "Hybrid Orchestrator/env.py",
-      "sha256": "b2b7f2d5f05c3bb1e3e69fc9cc3dbfd34e225f524642bc1600e7caad218e1bbc"
+      "bytes": 122654,
+      "sha256": "3a4de5bc196b80235fea15b2df79b7ff3f2a29a30901bbdba3428a1ff27f1b7f"
+    },
+    {
+      "path": "Hybrid Orchestrator/pickup_geometry.py",
+      "bytes": 1274,
+      "sha256": "ad2e0bddc918ca7b25e37a1198aa215c401c0d5442769f851ba7e58151d0ed3d"
     },
     {
       "path": "Hybrid Orchestrator/search.py",
-      "sha256": "bb0051777223018674001b267b29598e316c7fc4b4a32a4bce33183b3bb7086d"
+      "bytes": 10569,
+      "sha256": "6559174cca70a9315f08406b591c42a8c5ac260962e0166de40cf11b50428f9d"
     },
     {
       "path": "Hybrid Orchestrator/spillage_model.py",
+      "bytes": 11641,
       "sha256": "458f6d44d5c4235fe23bc3faa0522c2e25910f5f8da2e138b3941767be403ebe"
     },
     {
       "path": "Hybrid Orchestrator/test_heatmap_self_contribution.py",
+      "bytes": 4204,
       "sha256": "8fa682c2d007957242934bb053bcc94f0fdf5f3fecf99e7c8b98353d7db9e99a"
     },
     {
       "path": "Hybrid Orchestrator/test_material_transfer.py",
+      "bytes": 2465,
       "sha256": "e2555cb19d07441f245eeff3a451b513f76add424d2db4fb7dd0add9e02f3894"
     },
     {
       "path": "Hybrid Orchestrator/test_selective_recalculation.py",
+      "bytes": 3514,
       "sha256": "d9f6b47807363de445abe6959c8933a96f56deb96532ed5856620dba0050284b"
     },
     {
       "path": "README.md",
-      "sha256": "febcd25c809ef11c48d4065d104e415996525d18e6fc52d0d8cedbc3aaf4a0c3"
+      "bytes": 3151,
+      "sha256": "9541e0fc40e58093cb57d2509070ba5a41abf594cb671f87099c7b577f731786"
+    },
+    {
+      "path": "requirements-build.txt",
+      "bytes": 42,
+      "sha256": "080c3cdff22f819bf1d68e78c2141dfe139c68337974a5afd0ea1987841c5530"
     },
     {
       "path": "requirements.txt",
+      "bytes": 96,
       "sha256": "bb6047aabe1489b238880136b1c1860c48743004826ecf90bbcc88e69bfa46cf"
     },
     {
       "path": "research/benchmark_2d_review_20261107/REVIEW.txt",
+      "bytes": 10840,
       "sha256": "5fe697f7974855bca3cf24c493f168bfdd752aef531e1c520c00ee63f672a5fe"
     },
     {
+      "path": "research/release_20261125/docs/.gitattributes",
+      "bytes": 87,
+      "sha256": "f86403178c16ea6ea1fd16ca36ac453ae557423e29a3ab7c8b75c8ad97955d1a"
+    },
+    {
+      "path": "research/release_20261125/docs/.gitignore",
+      "bytes": 150,
+      "sha256": "9fc23f9cf353ecd1d5af3bdb587c5707f9c9b4986e987c8e1b77fc0c46c017a1"
+    },
+    {
+      "path": "research/release_20261125/docs/CHANGELOG.md",
+      "bytes": 2319,
+      "sha256": "f151fb75b2bf40ab452b89fc1e36d86980a8a75fe2c3a80f744a842d7e25087a"
+    },
+    {
+      "path": "research/release_20261125/docs/docs/ANALYSIS_AND_HIGHWAYS.md",
+      "bytes": 5792,
+      "sha256": "ca6af9834a2d0901ae2efc998df086cb3fa0710ccaed5b218be84acc0f4027dc"
+    },
+    {
+      "path": "research/release_20261125/docs/docs/PARAMETERS.md",
+      "bytes": 3848,
+      "sha256": "6b71d2c2ea3ef72f2777d87a686ffb090aa60da686a221815d4b0d5721e2d1b0"
+    },
+    {
+      "path": "research/release_20261125/docs/docs/VERIFICATION.md",
+      "bytes": 2404,
+      "sha256": "b56f4a5a6701e291d7e80cd0759a04197c03c8e1f13fd65d3c27a4c1de118b57"
+    },
+    {
+      "path": "research/release_20261125/docs/python/README.md",
+      "bytes": 3151,
+      "sha256": "9541e0fc40e58093cb57d2509070ba5a41abf594cb671f87099c7b577f731786"
+    },
+    {
+      "path": "research/release_20261125/docs/README.md",
+      "bytes": 3930,
+      "sha256": "279b1754b91a76b430e2ca6389a56d9bd50c78aaa8efc6a852878190c1e8cb20"
+    },
+    {
+      "path": "research/release_20261125/standalone_verification.json",
+      "bytes": 1888,
+      "sha256": "ebdb74785d4893f0ff9c4921dd4bda8123349a6576bf6e2febdefc9277c67668"
+    },
+    {
+      "path": "research/release_20261125/verify_standalone.py",
+      "bytes": 2920,
+      "sha256": "5d9eea9a3a580eae29135471f4df9a8dabacf1d4d9ebee7ffa7911f97785d02c"
+    },
+    {
       "path": "research/selective_update_20261114/FIX_REPORT.txt",
+      "bytes": 3722,
       "sha256": "15388235f4fbc2cf4e075b7c0c57f109aeb14b7d6a39140f278e8f85a2e81a77"
     },
     {
       "path": "research/selective_update_20261114/source_hashes.json",
+      "bytes": 668,
       "sha256": "ef97b41882155ca5811943e23b822580ec220ace986e77915e029f4f34924edb"
     },
     {
       "path": "research/selective_update_20261114/validation.json",
+      "bytes": 13481,
       "sha256": "3eb9d539564038f9e2a8d5152b3cb030ee542fa2dc2de034f58f86f4c22d66ff"
     },
     {
       "path": "research/simulator_handoff_20261118/CODE_AND_EVIDENCE.txt",
+      "bytes": 6122,
       "sha256": "167fdde8000d5cbd4dba2a43faba917365d59f44968f29ba723bb00ef69e54ef"
     },
     {
       "path": "research/simulator_handoff_20261118/START_HERE.txt",
+      "bytes": 4092,
       "sha256": "697591db28972587519602db8cd58a74eed54b6de4faabcb25548c84a78383ac"
     },
     {
       "path": "Start simulator.cmd",
-      "sha256": "a0a50ca089c41d0744a66290e56b7599235c176eb5eed812f56b8a2e3521dbe2"
+      "bytes": 413,
+      "sha256": "7fc861966b7aad1f1bd64ab436a085efedb1341ddfe66a3d5161b65f392f6472"
     },
     {
       "path": "thesis/releases/Windows_build_verification_20261115.json",
+      "bytes": 512,
       "sha256": "2d3fc8dca1362614ad750eea8897dd0086991201f6071600e539aa6e7cd5d7f3"
     },
     {
+      "path": "thesis/scripts/analysis_job.py",
+      "bytes": 8957,
+      "sha256": "7269498abccd8f867720013b10f512be191a040e45bc570f58ec152523b6b58c"
+    },
+    {
+      "path": "thesis/scripts/audit_source_containment.py",
+      "bytes": 5824,
+      "sha256": "70a9f11c9eef4cddb2644ad25020b2242b4e09f0f73f1ff527d172e24148a75e"
+    },
+    {
       "path": "thesis/scripts/build_seminar_example_20261114.py",
+      "bytes": 11125,
       "sha256": "dd7fbb663b4d094ccf3312572a3b79aa90d021f362d5a88828d8dbb5869c80b6"
     },
     {
       "path": "thesis/scripts/build_standalone_windows.py",
-      "sha256": "896fbd9e24faa2da1b3b0a0401abac06dac355955ad134be4d168d60f59e5fe9"
+      "bytes": 9058,
+      "sha256": "6a0e8efc1ad1783193a8307224b3afa46e725ca85dfc78f9146de0d7a1d3a490"
+    },
+    {
+      "path": "thesis/scripts/compare_search_modes.py",
+      "bytes": 9141,
+      "sha256": "36eab852039d76bf44789e85e91035d1561ba72589e170e5af3b2e8e7bb7f11e"
     },
     {
       "path": "thesis/scripts/interactive_scenario.py",
-      "sha256": "c24bdc43a6fb6868983b6931c030151b0f34939ef1f8be9936d676c880c4c162"
+      "bytes": 64896,
+      "sha256": "7419ddaa6e26286a5f25ec9dcc7fa62af096b3e6915a83973c50faa442d6f8fc"
     },
     {
       "path": "thesis/scripts/prepare_live_demo.py",
+      "bytes": 6202,
       "sha256": "c7800e4a9dc2d66d97c5282d3256587759a318b5b313add655edebf70e660ee2"
     },
     {
+      "path": "thesis/scripts/prepare_simulator_release.py",
+      "bytes": 5765,
+      "sha256": "52fd9a6f3649fefb4525056776453d95812a3469f73aca19533606072a096508"
+    },
+    {
+      "path": "thesis/scripts/repeat_search_caps.py",
+      "bytes": 4397,
+      "sha256": "28032bc99f97d50716dbec63140e7b89a63da1ce5db70938ed14fcc5e395b50d"
+    },
+    {
+      "path": "thesis/scripts/report_search_comparison.py",
+      "bytes": 19598,
+      "sha256": "b9f1c46435126209d1dd05ea11497371e22ebfc0a22d8d93f22069d06abf8283"
+    },
+    {
+      "path": "thesis/scripts/search_comparison_records.py",
+      "bytes": 1040,
+      "sha256": "e5ff3490ecaee0d5f21dd3e6271ba9768c452b2f438456151a02129d327f7890"
+    },
+    {
       "path": "thesis/scripts/seminar_scenario.py",
-      "sha256": "0a4928372eda7cee16f8867c6ae32180cb0ca4fc9a1577c9005d4faf8428a421"
+      "bytes": 3387,
+      "sha256": "ebf934e909880ca92959b556ac771ab9ff74bf67794a427ed4f90fd832b027ba"
+    },
+    {
+      "path": "thesis/scripts/sequence_analysis.py",
+      "bytes": 46708,
+      "sha256": "af3379dc2a8f478402ed95f3ad9888077503f8536d911fbe15b7201ce95f1cab"
+    },
+    {
+      "path": "thesis/scripts/sequence_material.py",
+      "bytes": 1386,
+      "sha256": "e311ac32de0855db245fb2b5ca6db5a5778fdecf483519e5afb1ed08beab3945"
+    },
+    {
+      "path": "thesis/scripts/sequence_replay.py",
+      "bytes": 6643,
+      "sha256": "4b184807d037d57ad7a435c5c4bc34a149a30bfe91ccf8267eb1978ec6a1cd57"
     },
     {
       "path": "thesis/scripts/simulator_paths.py",
+      "bytes": 796,
       "sha256": "2f34fe75782a065ca9092c555db9e4448985bfce560ae1ee33a3eba9d75e08ee"
     },
     {
+      "path": "thesis/scripts/simulator_smoke.py",
+      "bytes": 3713,
+      "sha256": "de4e0795c739b6761a97e4a0e3f0e132f2eafb643a945328623bedd28190122f"
+    },
+    {
+      "path": "thesis/scripts/source_hull.py",
+      "bytes": 851,
+      "sha256": "7bb4cebf865c1a9f7ffbdecbd9d1b9c48a8ebfc33cbe4ae8b496d4419a8ae96b"
+    },
+    {
       "path": "thesis/scripts/standalone_entry.py",
-      "sha256": "d25354233bb9b1adb0952b504ace73cf358967d447b104041d0c8228c85e6976"
+      "bytes": 897,
+      "sha256": "cd7766b43cb53298252ec563b382f8ffdd52bcb0f6a901d7562ea182fde8d783"
+    },
+    {
+      "path": "thesis/scripts/test_analysis_ui.py",
+      "bytes": 19589,
+      "sha256": "0dc274d4008fc91db163a6c17b149886c86e3255fe761a665a9df2536e7d5ba7"
+    },
+    {
+      "path": "thesis/scripts/test_anytime_analysis.py",
+      "bytes": 5013,
+      "sha256": "ef4ca4a3d708f7ff2d4added6bbe1b3611df0ec7cde5155f643aac7c79de4b42"
+    },
+    {
+      "path": "thesis/scripts/test_cell_contact.py",
+      "bytes": 5614,
+      "sha256": "a282d283d0265d5db02bb02a7ba7fa3ed5fedddb63586c9343fdc993d09b07b7"
+    },
+    {
+      "path": "thesis/scripts/test_highway_analysis.py",
+      "bytes": 11970,
+      "sha256": "c064f0bf7997c69def8f18159481aa6d79b13020003cdfa623f65444175ddc4d"
+    },
+    {
+      "path": "thesis/scripts/test_highway_length_limit.py",
+      "bytes": 4376,
+      "sha256": "8a4fc8873c82da65083514f7712d1711ea4fcc76ac36678b5948b985c61174b6"
+    },
+    {
+      "path": "thesis/scripts/test_sequence_analysis.py",
+      "bytes": 12462,
+      "sha256": "1a577299202c6550e23f490f12198103042f11da41eeaf731b4e19228003984d"
+    },
+    {
+      "path": "thesis/scripts/test_sequence_replay.py",
+      "bytes": 3554,
+      "sha256": "fea2ed387d2882494885f483371a278d61b0a3ef9b98f6600179f34868ecb8e6"
+    },
+    {
+      "path": "thesis/scripts/test_stochastic_analysis.py",
+      "bytes": 4484,
+      "sha256": "186a3d9301355ad11aa42220fae162d787446a683df3fd9ad0049d5f6d44f297"
     },
     {
       "path": "thesis/scripts/update_seminar_storyboard_20261114.py",
+      "bytes": 25086,
       "sha256": "b438a504386d1bd71575b1e04d89ce2a6add4bbd7dd37919296c78fdbf8d604d"
     },
     {
       "path": "thesis/scripts/write_simulator_guides.py",
-      "sha256": "02b0f1db87194b4af93731f4457462201ae88d0e1eb9c01c64f0847a96ba606e"
+      "bytes": 35795,
+      "sha256": "4d5a99ccee6036180ddf0ae53b986b18473515a8103685b9e62245172975dde6"
+    },
+    {
+      "path": "thesis/seminar/assets/3d_environment_new.png",
+      "bytes": 34666,
+      "sha256": "f88c6c8e2acf7eb0eb19fefaa6913200bd8b8e7e3dbc8d70ef826e9bdde7a890"
+    },
+    {
+      "path": "thesis/seminar/assets/best_path_to_target.png",
+      "bytes": 13338,
+      "sha256": "f05522b717cfc6733567680f4397e525ed40a71f666bd8d3dbccb71268be491d"
+    },
+    {
+      "path": "thesis/seminar/assets/first_vs_repeated_calls.png",
+      "bytes": 64670,
+      "sha256": "35e7be8a2452293f1fa8e43178c465d94690d8af79cc8c55409c8e1672503f22"
+    },
+    {
+      "path": "thesis/seminar/assets/grid_size_performance_comparison.png",
+      "bytes": 185052,
+      "sha256": "7fc6f76bf05bc28717ae889c7b72a5f3965c5af529b56d760bf795ebf3c1efbf"
+    },
+    {
+      "path": "thesis/seminar/assets/heatmap.png",
+      "bytes": 10752,
+      "sha256": "a0fef7475eec90dd08118af599b39c4cc43841b3833cbff49a3509503c08887f"
+    },
+    {
+      "path": "thesis/seminar/assets/highway_path_after_execution.png",
+      "bytes": 47455,
+      "sha256": "573dfe0070ea95d5abb8c6d5a6d032e620bd49f984a14d906267a3a9c35a436d"
+    },
+    {
+      "path": "thesis/seminar/assets/highway_path_preview.png",
+      "bytes": 48069,
+      "sha256": "95abfece13a4e2063316c052238111095cb6fc7172cf50db21e7e1dfd14c8304"
+    },
+    {
+      "path": "thesis/seminar/assets/problem_statement.png",
+      "bytes": 248585,
+      "sha256": "3547a42abc9e0036c156bc8bc39e5ecff5763aef57d519b7ad588783fc3b16e3"
+    },
+    {
+      "path": "thesis/seminar/assets/raw_environment_grid.png",
+      "bytes": 8278,
+      "sha256": "29253a614cec59c1552e055d6ca5efa86758f1d66858d6667d1f81761ffa4e1b"
+    },
+    {
+      "path": "thesis/seminar/assets/visual_scope.png",
+      "bytes": 28107,
+      "sha256": "364f6cf14ae6404648e45c4caeb7768d3b77bcb2f7642b3bed6f4dc2f4937b74"
     },
     {
       "path": "thesis/seminar/Generate example.cmd",
+      "bytes": 866,
       "sha256": "59662eae63db65f4272571402355af6d94d2c36cf68f4213633c11eb4da64add"
     },
     {
       "path": "thesis/seminar/Generate example.ps1",
+      "bytes": 849,
       "sha256": "613f1b4b2014e7052fd5a1a1c00c30194d9227d66af8e7e9458d49d0f4de22f6"
     },
     {
       "path": "thesis/seminar/INTERACTIVE_EDITOR.txt",
+      "bytes": 8706,
       "sha256": "c04c8e9881a83ae224b12d75db1721e4e19697da8f176e6d93f08380a6b87f79"
     },
     {
       "path": "thesis/seminar/live_demo/01_scene.png",
+      "bytes": 54948,
       "sha256": "cfb6a004fe75a3f98832e8579cde56215120cb6ba2a32a2be447086f862334c8"
     },
     {
       "path": "thesis/seminar/live_demo/02_scope.png",
+      "bytes": 57240,
       "sha256": "68e4d1a020653d49492bdb1a2a7fc402ba4b2ba0b33d5c5c22fe372c3e413ec6"
     },
     {
       "path": "thesis/seminar/live_demo/03_route.png",
+      "bytes": 56090,
       "sha256": "02905a1a66430029cc47d330175fa336c2797a780284ab1da7c0b7e270e46b15"
     },
     {
       "path": "thesis/seminar/live_demo/04_vectors.png",
+      "bytes": 59751,
       "sha256": "a1484914c8b0e31fa3a240ebaa4de4d5ca7ab8f5f96296c8e4cd9f203db2c2e0"
     },
     {
       "path": "thesis/seminar/live_demo/05_heat.png",
+      "bytes": 61290,
       "sha256": "2e5d02f95a91793fed45346dae86d2f43201ca6c846317b5110825c2c53927d2"
     },
     {
       "path": "thesis/seminar/live_demo/06_update.png",
+      "bytes": 64940,
       "sha256": "e45bd3705f1ff5f3493f8df3796f24bcfb4e332f90f2ffb54b32fd7ea5a85d07"
     },
     {
       "path": "thesis/seminar/live_demo/DEMO_CUES.txt",
+      "bytes": 2030,
       "sha256": "7096f69e28e4be7532059013c6c8d4298a5059f6ca023562b2db5381fa3f38aa"
     },
     {
       "path": "thesis/seminar/live_demo/DEMO_RUNBOOK.html",
+      "bytes": 4518,
       "sha256": "b35e4e506a52aa40c72b68d1a5cdc3623cf648c10de3410a73ff7c3933f94f25"
     },
     {
       "path": "thesis/seminar/live_demo/verified_action.json",
+      "bytes": 2749,
       "sha256": "dc8a75ee8c69fe397d3eac7f9ebec7e248453f7622ffc5626851da3d3a1022f8"
     },
     {
       "path": "thesis/seminar/Open interactive editor.cmd",
-      "sha256": "44c51386715ecfb1603650a0b3d05ff49d0b58d5aaa7c5053f5925ed76765bd4"
+      "bytes": 68,
+      "sha256": "a15a5e271cd672957b401ac74bb7eb255ab3574915518342ca0f7d7478534b6a"
     },
     {
       "path": "thesis/seminar/SCENARIO_GUIDE.txt",
+      "bytes": 6881,
       "sha256": "0f6894ada10aa8a8a37e3ccb0bd1e6b60eb2815703972cf59e0011d5bf2b7a4c"
     },
     {
       "path": "thesis/seminar/scenarios/corridor.json",
+      "bytes": 677,
       "sha256": "3937e26571754d3585fae4caa4bcb05b576fcc7e43851662acd244541e494280"
     },
     {
       "path": "thesis/seminar/scenarios/occupied_destination.json",
+      "bytes": 933,
       "sha256": "0c1345e04160c7c1de6acc851bebf539d1bce0ce15b970cdcb334847097f20ab"
     },
     {
       "path": "thesis/seminar/scenarios/original_demo_55.json",
+      "bytes": 2967,
       "sha256": "8f6f726f65377ab0a0578e8e0d6d8fc82ebe5a284efee93e8c8e76aa92c3b02b"
     },
     {
       "path": "thesis/seminar/scenarios/seminar_live_55.json",
+      "bytes": 3010,
       "sha256": "c7a79f979c12070224a36535f3aa12555a862d7617ca91119e75737c9faa33aa"
     },
     {
       "path": "thesis/seminar/scenarios/shifted_target.json",
+      "bytes": 941,
       "sha256": "4450db4a66724a0b91e7a949a87e6cb28baf7b3cbc6142bbd3bd3db479edd1aa"
     },
     {
       "path": "thesis/seminar/SEMINAR_STORY_45_MIN.txt",
+      "bytes": 10182,
       "sha256": "5f7c43c30467ab76bc6f027434c308db332830b58d4788f9fa837dce5c17f55f"
     },
     {
       "path": "thesis/seminar/SIMULATOR_ALGORITHM_GUIDE.html",
-      "sha256": "1ad87bacd00a2f9159cf0a9e5b20ec5e1919bf5962c3cd82eba8ca5b6dd663e7"
+      "bytes": 18788,
+      "sha256": "e3fdb9564aad73b0e09ef2e0dfea4204cb0a997dbd05a18d35e73770959769c9"
     },
     {
       "path": "thesis/seminar/SIMULATOR_QUICK_GUIDE.html",
-      "sha256": "6624d6afea1be755d7d31abd70613103a247439a0551d3bc83e5d5ac00e7c978"
+      "bytes": 20652,
+      "sha256": "2004f9c0455fc25827756387372f8730d78ec623aa148f31b9993f011242a2da"
     },
     {
       "path": "thesis/seminar/Start seminar demo.cmd",
-      "sha256": "f4f5ad3bba31903548bad3749d413e300c1017cb98308161c8b79f84f01e96fa"
+      "bytes": 103,
+      "sha256": "b6a56ab8e33672b4bf204c0e1951480604ab715ced76670143bb144c0dae9330"
     },
     {
       "path": "thesis/seminar/storyboard_45min.html",
+      "bytes": 14078,
       "sha256": "71fac81aa707cc4fd907f0c047f94dfff20513d5eb817e3fa1d231cf6d80242e"
     },
     {
       "path": "thesis/seminar/storyboard_45min.json",
+      "bytes": 12589,
       "sha256": "ce6dcca53933c5ff03d643cb3cca1d4b64a474f2c5dd68ab796251de166ebf65"
     }
   ]

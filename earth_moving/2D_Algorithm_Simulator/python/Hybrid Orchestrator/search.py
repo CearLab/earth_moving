@@ -23,6 +23,7 @@ def a_star_search_target(start_cell, alternative_paths_threshold=2, target_zone=
         # Reproduce the near-to-far full-build ordering even if later sources
         # still have cached paths during a selective update.
         return (env is not None and not getattr(env,'use_spillage_model',False)
+                and getattr(env,'pickup_mode','waypoints')=='waypoints'
                 and getattr(cell,'solved_target',False)
                 and (cell.distance_to_target,cell.x,cell.y)
                     < (start_cell.distance_to_target,start_cell.x,start_cell.y))
@@ -157,11 +158,11 @@ def a_star_search_highway(start_cell, target_cell, highway_threshold=None,
     while open_set:
         _, _, _, current, path, c_so_far, d_so_far = heapq.heappop(open_set)
 
-        # Goal: reached the chosen highway target (or no successors toward it)
-        if (current.x, current.y) == (target_cell.x, target_cell.y) or \
-           not successors(current)[0]:
+        # Only arrival at the chosen anchor is a completed connector. A dead
+        # end is not an alternative deposit location when the cap rejects paths.
+        if (current.x, current.y) == (target_cell.x, target_cell.y):
             # Check if goal path respects distance constraint
-            if d_so_far <= max_allowed_distance:
+            if d_so_far <= max_allowed_distance+1e-9:
                 best_paths.append({"path": path, "objects": c_so_far, "distance": d_so_far})
                 if c_so_far > best_objects or (c_so_far == best_objects and d_so_far < best_distance):
                     best_objects, best_distance = c_so_far, d_so_far
@@ -175,7 +176,7 @@ def a_star_search_highway(start_cell, target_cell, highway_threshold=None,
             edge_d = successors(current)[1].get((child.x, child.y),
                         math.hypot(child.x - current.x, child.y - current.y))
             new_d = d_so_far + edge_d
-            if new_d > max_allowed_distance:
+            if new_d > max_allowed_distance+1e-9:
                 continue
 
             # f = h + c (same rule)

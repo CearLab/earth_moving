@@ -1,9 +1,19 @@
 """Reproducible one-folder Windows build (run in the earth_moving environment)."""
 from pathlib import Path
-import sys,os,shutil,json,hashlib,importlib.metadata
+import sys,os,shutil,json,hashlib,importlib.metadata,argparse,datetime
 ROOT=Path(__file__).resolve().parents[2]
-BUILD=ROOT/'build/standalone_windows_20261115'
-sys.path.insert(0,str(BUILD/'packaging_tools'))
+parser=argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--release-date',default=datetime.date.today().isoformat())
+parser.add_argument('--build-dir',type=Path)
+parser.add_argument('--packaging-tools',type=Path,help='Optional existing local PyInstaller installation directory')
+options=parser.parse_args()
+release_date=datetime.date.fromisoformat(options.release_date).isoformat()
+BUILD=(options.build_dir or ROOT/('build/standalone_windows_'+release_date.replace('-',''))).resolve()
+if (BUILD/'dist/2D Algorithm Simulator').exists():
+    parser.error('Build destination already contains an app; choose a fresh --build-dir to preserve earlier releases.')
+BUILD.mkdir(parents=True,exist_ok=True)
+packaging_tools=options.packaging_tools or ROOT/'build/standalone_windows_20261115/packaging_tools'
+if packaging_tools.is_dir():sys.path.insert(0,str(packaging_tools.resolve()))
 os.environ['PYINSTALLER_CONFIG_DIR']=str(BUILD/'pyinstaller_cache')
 os.environ['MPLBACKEND']='Agg'
 from PyInstaller.__main__ import run
@@ -26,8 +36,8 @@ for folder in ['scenarios','live_demo']:
 for p in (DATA/'live_demo').glob('*.html'):
     text=p.read_text(encoding='utf8').replace('Start seminar demo.cmd','2D Algorithm Simulator.exe')
     p.write_text(text,encoding='utf8')
-(APP/'READ ME FIRST.txt').write_text('''2D ALGORITHM SIMULATOR — WINDOWS x64
-Standalone advisor edition — 15 November 2026
+(APP/'READ ME FIRST.txt').write_text(f'''2D ALGORITHM SIMULATOR — WINDOWS x64
+Release — {release_date}
 
 1. Extract the ENTIRE ZIP to a folder on your computer.
 2. Double-click "2D Algorithm Simulator.exe".
@@ -40,6 +50,20 @@ mode, press T for a target route or H for staging, and Enter to execute.
 Display > controls heat, paths, vectors, visibility and update highlights.
 Parameters > changes the model settings. Clicking an empty cell clears preview.
 F1 opens the user guide. F2 opens the algorithm/mathematics guide.
+
+Analyze > starts offline distance analysis only when you press Analyze.
+Wide + Hwy lets the wide method choose direct target deliveries or highway
+transfers. Target only disables its transfers. The narrow Tom-like comparison
+ALWAYS uses target paths only (3-degree default); it never stages material.
+Hull comparison is optional for both methods. Each gets its own time budget.
+Parameters (shared) edits the same scene settings used by analysis. The highway
+path length factor defaults to 1.25, with Unlimited still available explicitly.
+Highway mode rebuilds target paths, heat and connectors after every push.
+Results separate target pushing, highway pushing and empty repositioning.
+Replay shows the selected sequence, changing heatmaps and staged piles.
+Analysis stays in a separate process; Cancel stops it. Editing never starts it.
+Spillage is unsupported in analysis. Bounds/gaps do not measure actual error;
+time-limited results are best found, not guaranteed globally optimal sequences.
 
 S saves the edited scene, screenshot and log into "Saved Scenarios" beside
 the executable. L loads the most recent saved scene. If the extracted folder
@@ -89,8 +113,14 @@ for record_path in (Path(sys.base_prefix)/'conda-meta').glob('*.json'):
 (licenses/'NATIVE_LICENSE_INDEX.json').write_text(json.dumps(native_index,indent=2))
 pygame_license=Path(sys.base_prefix)/'Lib/site-packages/pygame/docs/generated/LGPL.txt'
 if pygame_license.is_file():shutil.copy2(pygame_license,licenses/'pygame_LGPL.txt')
-manifest={'build_date':'2026-11-15','python':sys.version,'packages':versions,
-          'source_sha256':{str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in [ROOT/'thesis/scripts/interactive_scenario.py',ROOT/'thesis/scripts/seminar_scenario.py',ROOT/'Hybrid Orchestrator/env.py',ROOT/'Hybrid Orchestrator/search.py',ROOT/'Hybrid Orchestrator/spillage_model.py']}}
+source_files=['thesis/scripts/interactive_scenario.py','thesis/scripts/seminar_scenario.py',
+              'thesis/scripts/simulator_paths.py','thesis/scripts/standalone_entry.py','thesis/scripts/simulator_smoke.py',
+              'thesis/scripts/analysis_job.py','thesis/scripts/sequence_analysis.py','thesis/scripts/sequence_replay.py',
+              'thesis/scripts/sequence_material.py','thesis/scripts/source_hull.py',
+              'Hybrid Orchestrator/env.py','Hybrid Orchestrator/search.py','Hybrid Orchestrator/cell.py',
+              'Hybrid Orchestrator/spillage_model.py','Hybrid Orchestrator/pickup_geometry.py']
+manifest={'build_date':release_date,'python':sys.version,'packages':versions,
+          'source_sha256':{p:hashlib.sha256((ROOT/p).read_bytes()).hexdigest() for p in source_files}}
 (APP/'BUILD_INFO.json').write_text(json.dumps(manifest,indent=2),encoding='utf8')
 # Keep license paths short enough for Windows Explorer extraction.
 import tempfile

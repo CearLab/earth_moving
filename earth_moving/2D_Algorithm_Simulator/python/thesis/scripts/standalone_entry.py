@@ -11,7 +11,7 @@ with log_path.open('w',encoding='utf8',buffering=1) as log:
     except BaseException as error:
         if isinstance(error,SystemExit) and not error.code:raise
         traceback.print_exc()
-        if '--self-test' not in sys.argv:
+        if not any(flag in sys.argv for flag in ['--self-test','--analysis-self-test','--analysis-worker']):
             import ctypes
             ctypes.windll.user32.MessageBoxW(None,f'The simulator could not continue.\n\nDetails were saved in:\n{log_path}', '2D Algorithm Simulator',0x10)
         sys.exit(1)

@@ -11,6 +11,7 @@ import copy
 from cell import Cell  # Import the Cell class
 from search import a_star_search_target, a_star_search_highway  # Import A* search function
 from spillage_model import simulate_spillage
+from pickup_geometry import contacted_cells
 
 
 class SimulationEnv:
@@ -27,13 +28,23 @@ class SimulationEnv:
         own_path_heat_weight=0.0,
         heat_alignment_power=1.0,
         heat_radial_gate_angle_deg=75.0,
+        pickup_mode="waypoints",
+        highway_max_path_length_factor=1.25,
     ):
+        if pickup_mode not in ('waypoints','cell_intersections'):
+            raise ValueError('pickup_mode must be waypoints or cell_intersections')
+        self.pickup_mode=pickup_mode
         self.grid_size = grid_size
         self.target_zone_radius = target_zone_radius
         self.num_agents = len(agent_positions) if agent_positions else 0
         self.num_objects = num_random_objects
         self.highway_threshold = 0
         self.max_path_length_factor = max_path_length_factor  # Path length constraint hyperparameter
+        if highway_max_path_length_factor is not None:
+            highway_max_path_length_factor=float(highway_max_path_length_factor)
+            if not math.isfinite(highway_max_path_length_factor) or highway_max_path_length_factor<1:
+                raise ValueError('Highway path length factor must be at least 1, or None for unlimited.')
+        self.highway_max_path_length_factor=highway_max_path_length_factor
         
         # ג… HIGHWAY TARGET SELECTION CONFIGURATION
         self.highway_min_heat_ratio = highway_min_heat_ratio          # Minimum heat as % of max heat
@@ -384,7 +395,8 @@ class SimulationEnv:
                     path = path_info["path"]
                     total_objects = path_info["objects"]  # Raw objects from path
                     total_distance = path_info["distance"]
-                    estimated_objects = total_objects  # Same as raw
+                    estimated_objects = (sum(c.num_objects for c in self.pickup_cells(path))
+                                         if self.pickup_mode=='cell_intersections' else total_objects)
                     impacted_cells = {}  # No spillage impact
 
                     # Select the best path (same for both target and propagation)
@@ -899,7 +911,8 @@ class SimulationEnv:
 
             # ג… STEP 3: Find the best path to the SPECIFIC highway target
             # A* now handles direct paths when no visible cells available
-            best_paths = a_star_search_highway(cell, target_cell=target, highway_threshold=self.highway_threshold, env=self)
+            best_paths = a_star_search_highway(cell, target_cell=target, highway_threshold=self.highway_threshold,
+                                              max_path_length_factor=self.highway_max_path_length_factor, env=self)
 
             if not best_paths:
                 print(f"ERROR: No valid highway paths found for ({cell.x}, {cell.y})")
@@ -928,7 +941,8 @@ class SimulationEnv:
                         min_spillage_threshold=self.min_spillage_threshold
                     )
                 else:
-                    estimated_objects = total_objects
+                    estimated_objects = (sum(c.num_objects for c in self.pickup_cells(path))
+                                         if self.pickup_mode=='cell_intersections' else total_objects)
                     impacted_cells = {}
 
                 # ג… Choose the best path considering estimated objects & distance
@@ -1072,6 +1086,12 @@ class SimulationEnv:
         # Ensure current_objects is set correctly
         spillage_cell.current_objects = spillage_cell.num_objects
 
+    def pickup_cells(self,path):
+        candidates={(c.x,c.y):c for c in self.cells_with_objects if c.num_objects>0 and not c.is_target_zone}
+        route=[(c.x,c.y) for c in path]
+        keys=contacted_cells(route,candidates) if self.pickup_mode=='cell_intersections' else tuple(dict.fromkeys(route))
+        return [candidates[p] for p in keys if p in candidates]
+
     def execute_path(self, start_cell, path_type, use_spillage=True, precomputed_path=None):
         """
         Execute the path for a given start cell based on the specified path type.
@@ -1102,6 +1122,20 @@ class SimulationEnv:
         # ג… Ensure a valid path exists
         if not best_path or len(best_path) < 2:
             print(f"WARNING: No valid path found for cell ({start_cell.x}, {start_cell.y}) with path type '{path_type}'.")
+            return
+
+        if self.pickup_mode=='cell_intersections' and not use_spillage:
+            final=best_path[-1]
+            pickups=self.pickup_cells(best_path)
+            amount=sum(c.num_objects for c in pickups if c is not final)
+            self.affected_cells=set(pickups)|{final}
+            self.spillage_affected_cells=set()
+            for cell in pickups:
+                if cell is not final:self._clear_cell_objects(cell)
+            final.num_objects+=amount
+            final.current_objects=final.num_objects
+            self._clear_cell_cache(final)
+            self._update_cells_with_objects_tracking()
             return
 
         # ג… Track affected cells (for backward propagation later)
@@ -1227,6 +1261,27 @@ class SimulationEnv:
         """
         if not hasattr(self, "affected_cells") or not self.affected_cells:
             print("No affected cells. Skipping update.")
+            return
+
+        if self.pickup_mode=='cell_intersections' and not self.use_spillage_model:
+            # Contact dependencies include cells crossed between waypoints, not
+            # just visibility edges. Use a correct full target refresh for this
+            # new mode until selective swept-dependency invalidation is verified.
+            self._update_cells_with_objects_tracking()
+            self.direct_affected_cells=[c for c in self.affected_cells if c.num_objects==0]
+            self.recalculation_cells=list(self.cells_with_objects)
+            self.spillage_cells=[]
+            self.invalidate_target_memo(self.cells_with_objects)
+            for cell in self.cells_with_objects:
+                # A previously feasible route may now disappear. Match a fresh
+                # build rather than leaving its old path/yield on a skipped search.
+                cell.best_path_target=[]
+                cell.total_objects_target=cell.total_objects_raw=cell.total_distance_target=0
+                cell.impacted_cells_target={}
+                cell.visible_cells_target,cell.distance_to_children_target=self.calculate_target_zone_visibility(cell,angle_tolerance=self.target_visibility_angle(cell))
+                cell.h_vis_target=sum(info['cell'].num_objects for info in cell.visible_cells_target)
+            self.calculate_potential_field(False,visualize=False)
+            self.calculate_velocity_field();self.update_heat_map();self.calculate_path_to_highway(False)
             return
 
         print("Updating visibility for affected cells...")
@@ -1906,6 +1961,8 @@ class SimulationEnv:
             
             # Algorithm parameters
             'max_path_length_factor': self.max_path_length_factor,
+            'highway_max_path_length_factor': self.highway_max_path_length_factor,
+            'pickup_mode': self.pickup_mode,
             'target_angle_tolerance': self.target_angle_tolerance,
             'highway_angle_tolerance': self.highway_angle_tolerance,
             'target_visibility_mode': self.target_visibility_mode,
@@ -1953,6 +2010,8 @@ class SimulationEnv:
         
         # Restore algorithm parameters
         self.max_path_length_factor = state['max_path_length_factor']
+        self.highway_max_path_length_factor=state.get('highway_max_path_length_factor')
+        self.pickup_mode=state.get('pickup_mode','waypoints')
         self.target_angle_tolerance = state['target_angle_tolerance']
         self.highway_angle_tolerance = state['highway_angle_tolerance']
         self.target_visibility_mode = state.get('target_visibility_mode', 'fixed')
