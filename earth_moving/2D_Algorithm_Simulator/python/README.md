@@ -1,6 +1,6 @@
-# Python simulator — 25 November 2026
+# Python simulator — 28 November 2026
 
-Verified with **Python 3.10.21**. Install the pinned dependencies from this folder:
+Verified with **Python 3.10.21**. Install pinned dependencies from this folder:
 
 ```powershell
 py -3.10 -m venv .venv
@@ -8,8 +8,8 @@ py -3.10 -m venv .venv
 ```
 
 Double-click **Start simulator.cmd**. It uses this folder's `.venv` if present,
-otherwise `python` on PATH. It opens the same prepared 55-object scene as the
-standalone edition. The seminar editor/demo launchers are portable too.
+otherwise `python` on PATH. It opens the same prepared 55-pebble scene as the
+Windows edition. The editor/demo launchers are portable too.
 
 Without the launcher:
 
@@ -17,12 +17,14 @@ Without the launcher:
 .\.venv\Scripts\python.exe thesis/scripts/interactive_scenario.py --scenario thesis/seminar/scenarios/seminar_live_55.json
 ```
 
-Open Analyze and select **Wide + Hwy** or **Target only**, then press Analyze.
-Narrow is target-only in either mode. Shared parameters, defaults, bounds and
-replay are described in the [main README](../README.md),
-[analysis guide](../docs/ANALYSIS_AND_HIGHWAYS.md) and
-[parameter guide](../docs/PARAMETERS.md). F1/F2 open offline app guides.
-User saves go to `thesis/seminar/interactive_saved` and are not included here.
+Open Deployment for seeded placement, grid resolution and target shapes. In
+Parameters, switch among Paths / visibility, Heat / spillage and Pickup / action
+costs. Open Analyze, select Compare Wide and optional Hull comparison, then
+press Analyze. Narrow remains target-only. Every selected arm has its own replay.
+
+See the [main README](../README.md), [analysis guide](../docs/ANALYSIS_AND_HIGHWAYS.md),
+[controls guide](../docs/PARAMETERS.md) and offline F1/F2 guides. User saves go to
+`thesis/seminar/interactive_saved`; they are not included in the distribution.
 
 ## Verification
 
@@ -31,39 +33,42 @@ User saves go to `thesis/seminar/interactive_saved` and are not included here.
 .\.venv\Scripts\python.exe thesis/scripts/interactive_scenario.py --self-test --test-output self_test_output
 ```
 
-Use a fresh output folder for later smoke tests. Self-test covers the original
-scene/editor behavior and a real owned analysis worker with four comparison
-variants, defaults and heat replay. The focused version is
+Use a fresh output folder for later smoke tests. The suite contains **85 tests**.
+Self-test checks the original editor/action/save behavior, the child analysis
+worker, narrow/wide/hull profiles, state-matched heat replay, deployment, all
+seven target shapes, pickup toggles, setup fees, six-way spillage-enabled scoring,
+and an actual nonzero-spill replay. The focused worker/features version is
 `--analysis-self-test --test-output another_fresh_output`.
 
 The separately included legacy selective-regression script writes its historical
-validation file: preserve that record before running it. It is not invoked by
-the commands above. Historical evidence is dated and does not replace current
-release checks.
+validation file; preserve that record before running it. It is not invoked above.
+Historical evidence stays dated and does not replace current release checks.
 
-## Offline command-line analysis
+## Command-line analysis
 
 ```powershell
-.\.venv\Scripts\python.exe thesis/scripts/sequence_analysis.py --scenario thesis/seminar/scenarios/original_demo_55.json --start 0.5 0.5 --routes target_highway --search-mode hybrid --seconds 30 --compare-hull --output analysis_result.json
+.\.venv\Scripts\python.exe thesis/scripts/sequence_analysis.py --scenario thesis/seminar/scenarios/original_demo_55.json --start 0.5 0.5 --routes target_highway --compare-wide --compare-hull --search-mode hybrid --seconds 30 --output analysis_result.json
 ```
 
-Choose a new output filename to retain previous results. `--routes target_highway`
-enables transfers for Wide; Narrow remains target-only. `--routes target` gives
-target-only actions to both. Actual per-method modes are saved in the result.
-The CLI's explicit-angle profiles are separate from the UI's shared dynamic
-scene visibility settings; `--help` lists angle, objective, seed and work limits.
+Choose a new output filename to preserve prior results. `--compare-wide` includes
+both wide route families; otherwise `--routes` selects the wide arm's routes.
+Narrow always uses target actions. The CLI explicit-angle profiles are separate
+from the UI shared dynamic-visibility settings; see `--help`. Spillage,
+`pickup_mode`, `world_size` and `action_penalties` come from the scenario JSON.
 
 ## Rebuild the Windows bundle
 
-On Windows, install `requirements-build.txt`, then run:
+On Windows:
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r requirements-build.txt
-.\.venv\Scripts\python.exe thesis/scripts/build_standalone_windows.py --release-date 2026-11-25
+.\.venv\Scripts\python.exe thesis/scripts/build_standalone_windows.py --release-date 2026-11-28
 ```
 
-The output is `build/standalone_windows_20261125/dist/2D Algorithm Simulator`.
-Use a fresh `--build-dir` to avoid overwriting an earlier build. Bundle size and
-binary hashes can vary with the Python distribution/native dependencies; this
-is not a claim of bit-identical builds across machines. The published executable
-has its own BUILD_INFO, file manifest and isolation verification.
+Output: `build/standalone_windows_20261128/dist/2D Algorithm Simulator`. If that
+destination already contains an app, supply a fresh `--build-dir` to preserve it.
+Keep the entire output folder together when distributing it.
+
+The dated maintenance folder `research/release_20261128` includes release docs and
+the relocated-bundle verification script/record. Publishing preparation supports
+`--release-record` and changes only the simulator distribution, never commits or pushes.

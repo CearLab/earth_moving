@@ -62,7 +62,15 @@ Highway mode rebuilds target paths, heat and connectors after every push.
 Results separate target pushing, highway pushing and empty repositioning.
 Replay shows the selected sequence, changing heatmaps and staged piles.
 Analysis stays in a separate process; Cancel stops it. Editing never starts it.
-Spillage is unsupported in analysis. Bounds/gaps do not measure actual error;
+Deployment > clears/regenerates seeded piles, changes fixed-extent cell resolution
+and selects circle, rectangle, ellipse, semicircle, L or amorphous target shapes.
+Compare Wide runs target-only and target+highway arms with separate replays.
+Parameters > Pickup / action costs selects contact or waypoint pickup and
+per-push/approach setup fees. Fees default to zero; travel and scores are separate.
+Display > Reused source paths explains when full refresh makes reuse unavailable.
+Spillage follows the shared Parameters setting in every analysis arm, with saved
+integer-conserving deposits. Its conservative bound can leave a wide gap.
+Bounds/gaps do not measure actual error;
 time-limited results are best found, not guaranteed globally optimal sequences.
 
 S saves the edited scene, screenshot and log into "Saved Scenarios" beside
@@ -116,7 +124,8 @@ if pygame_license.is_file():shutil.copy2(pygame_license,licenses/'pygame_LGPL.tx
 source_files=['thesis/scripts/interactive_scenario.py','thesis/scripts/seminar_scenario.py',
               'thesis/scripts/simulator_paths.py','thesis/scripts/standalone_entry.py','thesis/scripts/simulator_smoke.py',
               'thesis/scripts/analysis_job.py','thesis/scripts/sequence_analysis.py','thesis/scripts/sequence_replay.py',
-              'thesis/scripts/sequence_material.py','thesis/scripts/source_hull.py',
+              'thesis/scripts/sequence_material.py','thesis/scripts/sequence_cost.py','thesis/scripts/source_hull.py','thesis/scripts/scene_geometry.py',
+              'Hybrid Orchestrator/target_zones.py','Hybrid Orchestrator/scenario_configs.py','Hybrid Orchestrator/pebble_profiles.py',
               'Hybrid Orchestrator/env.py','Hybrid Orchestrator/search.py','Hybrid Orchestrator/cell.py',
               'Hybrid Orchestrator/spillage_model.py','Hybrid Orchestrator/pickup_geometry.py']
 manifest={'build_date':release_date,'python':sys.version,'packages':versions,

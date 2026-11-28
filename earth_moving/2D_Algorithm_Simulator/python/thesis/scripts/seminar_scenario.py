@@ -4,14 +4,16 @@ import sys
 ROOT=Path(__file__).resolve().parents[2]
 if not getattr(sys,'frozen',False):sys.path.insert(0,str(ROOT/'Hybrid Orchestrator'))
 from env import SimulationEnv
+from scene_geometry import target_polygon,cell_size
 from shapely.geometry import Point
 import numpy as np
 
 def build(config, material=None, *, target_only=False):
     target=config['target']
     e=SimulationEnv(grid_size=config['grid_size'],num_random_objects=0,
-        target_zone=Point(*target['center']).buffer(target['radius']),
+        target_zone=target_polygon(config),
         pickup_mode=config.get('pickup_mode','waypoints'),**config.get('planner',{}))
+    e.cell_size=cell_size(config)
     items=config['material'] if material is None else material
     seen=set()
     for x,y,n in items:

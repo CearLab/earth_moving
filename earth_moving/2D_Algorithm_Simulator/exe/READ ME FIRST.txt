@@ -1,5 +1,5 @@
 2D ALGORITHM SIMULATOR — WINDOWS x64
-Release — 2026-11-25
+Release — 2026-11-28
 
 1. Extract the ENTIRE ZIP to a folder on your computer.
 2. Double-click "2D Algorithm Simulator.exe".
@@ -24,7 +24,15 @@ Highway mode rebuilds target paths, heat and connectors after every push.
 Results separate target pushing, highway pushing and empty repositioning.
 Replay shows the selected sequence, changing heatmaps and staged piles.
 Analysis stays in a separate process; Cancel stops it. Editing never starts it.
-Spillage is unsupported in analysis. Bounds/gaps do not measure actual error;
+Deployment > clears/regenerates seeded piles, changes fixed-extent cell resolution
+and selects circle, rectangle, ellipse, semicircle, L or amorphous target shapes.
+Compare Wide runs target-only and target+highway arms with separate replays.
+Parameters > Pickup / action costs selects contact or waypoint pickup and
+per-push/approach setup fees. Fees default to zero; travel and scores are separate.
+Display > Reused source paths explains when full refresh makes reuse unavailable.
+Spillage follows the shared Parameters setting in every analysis arm, with saved
+integer-conserving deposits. Its conservative bound can leave a wide gap.
+Bounds/gaps do not measure actual error;
 time-limited results are best found, not guaranteed globally optimal sequences.
 
 S saves the edited scene, screenshot and log into "Saved Scenarios" beside

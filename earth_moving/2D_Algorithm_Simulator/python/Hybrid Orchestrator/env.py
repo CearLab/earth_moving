@@ -10,7 +10,7 @@ import pickle
 import copy
 from cell import Cell  # Import the Cell class
 from search import a_star_search_target, a_star_search_highway  # Import A* search function
-from spillage_model import simulate_spillage
+from spillage_model import simulate_spillage,simulate_contact_spillage
 from pickup_geometry import contacted_cells
 
 
@@ -357,13 +357,8 @@ class SimulationEnv:
                     total_distance = path_info["distance"]
 
                     # Estimate objects reaching the target
-                    _, impacted_cells, estimated_objects, _ = simulate_spillage(
-                        waypoints=[(c.x, c.y) for c in path],
-                        objects_at_cells={(c.x, c.y): c.num_objects for c in path if c.num_objects > 0 and not c.is_target_zone},
-                        agent_capacity=self.agent_capacity,
-                        spillage_factor=self.spillage_factor,
-                        min_spillage_threshold=self.min_spillage_threshold
-                    )
+                    prediction=self.predict_transfer(path,True)
+                    impacted_cells=prediction['deposits'];estimated_objects=prediction['delivered']
 
                     # Select best path for TARGET ESTIMATION (based on estimated_objects)
                     if estimated_objects > max_estimated or (
@@ -933,13 +928,8 @@ class SimulationEnv:
 
                 if use_spillage_model:
                     # ג… Estimate objects reaching the highway **considering spillage**
-                    _, impacted_cells, estimated_objects, _ = simulate_spillage(
-                        waypoints=[(c.x, c.y) for c in path],
-                        objects_at_cells={(c.x, c.y): c.num_objects for c in path if c.num_objects > 0 and not c.is_target_zone},
-                        agent_capacity=self.agent_capacity,
-                        spillage_factor=self.spillage_factor,
-                        min_spillage_threshold=self.min_spillage_threshold
-                    )
+                    prediction=self.predict_transfer(path,True)
+                    impacted_cells=prediction['deposits'];estimated_objects=impacted_cells.get((path[-1].x,path[-1].y),0)
                 else:
                     estimated_objects = (sum(c.num_objects for c in self.pickup_cells(path))
                                          if self.pickup_mode=='cell_intersections' else total_objects)
@@ -1092,6 +1082,27 @@ class SimulationEnv:
         keys=contacted_cells(route,candidates) if self.pickup_mode=='cell_intersections' else tuple(dict.fromkeys(route))
         return [candidates[p] for p in keys if p in candidates]
 
+    def predict_transfer(self,path,use_spillage=False):
+        pickups=self.pickup_cells(path)
+        counts={(c.x,c.y):c.num_objects for c in pickups}
+        route=[(c.x,c.y) for c in path];endpoint=route[-1]
+        if use_spillage:
+            if self.pickup_mode=='cell_intersections':
+                _,deposits,_,_=simulate_contact_spillage(route,counts,self.agent_capacity,self.spillage_factor,
+                    self.min_spillage_threshold,self.grid_size,getattr(self,'cell_size',1.))
+            else:
+                _,raw,_,_=simulate_spillage(route,counts,self.agent_capacity,self.spillage_factor,self.min_spillage_threshold)
+                deposits={}
+                for p,n in raw.items():
+                    bounded=tuple(max(0,min(self.grid_size-1,int(v))) for v in p)
+                    deposits[bounded]=deposits.get(bounded,0)+n
+        else:deposits={endpoint:sum(counts.values())} if counts else {}
+        if sum(deposits.values())!=sum(counts.values()) or any(n<0 or int(n)!=n for n in deposits.values()):
+            raise ValueError('Invalid material-transfer prediction')
+        return dict(pickups=tuple(sorted(counts)),objects=sum(counts.values()),deposits=deposits,
+                    delivered=sum(n for p,n in deposits.items() if self.get_cell(*p).is_target_zone),
+                    spilled=sum(n for p,n in deposits.items() if p!=endpoint))
+
     def execute_path(self, start_cell, path_type, use_spillage=True, precomputed_path=None):
         """
         Execute the path for a given start cell based on the specified path type.
@@ -1124,17 +1135,15 @@ class SimulationEnv:
             print(f"WARNING: No valid path found for cell ({start_cell.x}, {start_cell.y}) with path type '{path_type}'.")
             return
 
-        if self.pickup_mode=='cell_intersections' and not use_spillage:
-            final=best_path[-1]
-            pickups=self.pickup_cells(best_path)
-            amount=sum(c.num_objects for c in pickups if c is not final)
-            self.affected_cells=set(pickups)|{final}
-            self.spillage_affected_cells=set()
-            for cell in pickups:
-                if cell is not final:self._clear_cell_objects(cell)
-            final.num_objects+=amount
-            final.current_objects=final.num_objects
-            self._clear_cell_cache(final)
+        if self.pickup_mode=='cell_intersections' or use_spillage:
+            prediction=self.predict_transfer(best_path,use_spillage)
+            self.affected_cells=set()
+            for p in prediction['pickups']:
+                cell=self.get_cell(*p);self._clear_cell_objects(cell);self.affected_cells.add(cell)
+            for p,amount in prediction['deposits'].items():
+                cell=self.get_cell(*p);cell.num_objects+=amount;cell.current_objects=cell.num_objects
+                self._clear_cell_cache(cell);self.affected_cells.add(cell)
+            self.spillage_affected_cells={self.get_cell(*p) for p in prediction['deposits'] if p!=(best_path[-1].x,best_path[-1].y)} if use_spillage else set()
             self._update_cells_with_objects_tracking()
             return
 
@@ -1263,7 +1272,7 @@ class SimulationEnv:
             print("No affected cells. Skipping update.")
             return
 
-        if self.pickup_mode=='cell_intersections' and not self.use_spillage_model:
+        if self.pickup_mode=='cell_intersections':
             # Contact dependencies include cells crossed between waypoints, not
             # just visibility edges. Use a correct full target refresh for this
             # new mode until selective swept-dependency invalidation is verified.
@@ -1280,8 +1289,8 @@ class SimulationEnv:
                 cell.impacted_cells_target={}
                 cell.visible_cells_target,cell.distance_to_children_target=self.calculate_target_zone_visibility(cell,angle_tolerance=self.target_visibility_angle(cell))
                 cell.h_vis_target=sum(info['cell'].num_objects for info in cell.visible_cells_target)
-            self.calculate_potential_field(False,visualize=False)
-            self.calculate_velocity_field();self.update_heat_map();self.calculate_path_to_highway(False)
+            self.calculate_potential_field(self.use_spillage_model,visualize=False)
+            self.calculate_velocity_field();self.update_heat_map();self.calculate_path_to_highway(self.use_spillage_model)
             return
 
         print("Updating visibility for affected cells...")
@@ -1955,6 +1964,7 @@ class SimulationEnv:
         state = {
             # Core environment parameters
             'grid_size': self.grid_size,
+            'cell_size': getattr(self,'cell_size',1.),
             'target_zone_radius': self.target_zone_radius,
             'target_zone_metadata': self.target_zone_metadata,
             'use_spillage_model': getattr(self, 'use_spillage_model', False),
@@ -2004,6 +2014,7 @@ class SimulationEnv:
         """
         # Restore core parameters
         self.grid_size = state['grid_size']
+        self.cell_size=state.get('cell_size',1.)
         self.target_zone_radius = state['target_zone_radius']
         self.target_zone_metadata = dict(state.get('target_zone_metadata', {}))
         self.use_spillage_model = state['use_spillage_model']

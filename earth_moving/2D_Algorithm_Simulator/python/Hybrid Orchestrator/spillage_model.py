@@ -5,6 +5,50 @@ import math
 
 USE_ADVISOR_MODEL = False  # Toggle this to switch between your model and advisor's
 
+
+def simulate_contact_spillage(waypoints,objects_at_cells,agent_capacity,spillage_factor,
+                              min_spillage_threshold=.1,grid_size=None,cell_size=1.):
+    """Existing sampled-curvature loss law with whole-cell contact pickups.
+
+    Pickup events follow first contact on the selected polyline. The existing
+    spline supplies curvature/loss sample locations; normalized progress maps
+    those events to its samples. This is an explicit approximate estimator,
+    not a calibrated swept-shovel physical simulation.
+    """
+    from shapely.geometry import LineString,Point,box
+    from shapely import get_coordinates
+    points,curvature,ok=smooth_path_with_spline(waypoints)
+    total=int(sum(objects_at_cells.values()));endpoint=tuple(waypoints[-1])
+    if not ok or USE_ADVISOR_MODEL:return points,{endpoint:total} if total else {},total,total
+    line=LineString([(x+.5,y+.5) for x,y in waypoints]);events=[]
+    for (x,y),amount in objects_at_cells.items():
+        contact=line.intersection(box(x,y,x+1,y+1))
+        if contact.is_empty:raise ValueError('Spillage pickup cell does not contact the selected route')
+        fraction=min(line.project(Point(*p)) for p in get_coordinates(contact))/max(line.length,1e-12)
+        events.append((max(0.,min(1.,fraction)),x,y,int(amount)))
+    events.sort();event=0;load=0.;deposits={}
+    for i,(px,py) in enumerate(points):
+        progress=i/max(1,len(points)-1)
+        while event<len(events) and events[event][0]<=progress+1e-12:
+            load+=events[event][3];event+=1
+        cell=(math.floor(px),math.floor(py))
+        if grid_size is not None:cell=tuple(max(0,min(grid_size-1,v)) for v in cell)
+        curve=float(curvature[i])/cell_size
+        if not math.isfinite(curve):curve=0.
+        loss=min(load,max(0.,spillage_factor*curve*load))
+        if loss>=min_spillage_threshold and loss>0:
+            deposits[cell]=deposits.get(cell,0.)+loss;load-=loss
+    load+=sum(e[3] for e in events[event:])
+    deposits[endpoint]=deposits.get(endpoint,0.)+load
+    rounded={p:int(math.floor(max(0.,amount))) for p,amount in deposits.items()}
+    remainder=total-sum(rounded.values())
+    ranking=sorted(deposits,key=lambda p:(-(deposits[p]-rounded[p]),p))
+    if not 0<=remainder<=len(ranking):raise ValueError('Spillage estimator failed mass conservation')
+    for p in ranking[:remainder]:rounded[p]+=1
+    rounded={p:n for p,n in rounded.items() if n}
+    if sum(rounded.values())!=total:raise ValueError('Spillage rounding failed mass conservation')
+    return points,rounded,rounded.get(endpoint,0),total
+
 def smooth_path_with_spline(waypoints, smoothing_factor=0.5, num_points=1000):
     waypoints = np.array([(x + 0.5, y + 0.5) for x, y in waypoints])
     x, y = waypoints[:, 0], waypoints[:, 1]

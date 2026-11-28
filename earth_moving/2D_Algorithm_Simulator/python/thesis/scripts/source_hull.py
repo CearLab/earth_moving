@@ -1,10 +1,11 @@
 """Source eligibility on the hull of pile CENTERS and the full target polygon."""
 from shapely.geometry import GeometryCollection,MultiPoint,Point
+from scene_geometry import target_polygon
 
 
 def source_hull(config,material):
     target_config=config['target']
-    target=Point(*target_config['center']).buffer(target_config['radius'])
+    target=target_polygon(config)
     piles=[(x,y) for x,y,n in material if n>0 and not target.contains(Point(x+.5,y+.5))]
     points=MultiPoint([(x+.5,y+.5) for x,y in piles])
     hull=GeometryCollection([target,points]).convex_hull

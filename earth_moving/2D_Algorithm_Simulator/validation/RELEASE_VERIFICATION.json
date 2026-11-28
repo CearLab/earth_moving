@@ -1,14 +1,19 @@
 {
-  "release_date": "2026-11-25",
-  "python_tests_passed": 65,
-  "packaged_source_full_smoke_passed": true,
-  "packaged_source_analysis_worker_passed": true,
-  "standalone_isolated_smoke_passed": true,
-  "source_and_executable_runtime_sources_match": true,
-  "file_manifests_verified": {
-    "python": 93,
-    "exe": 714
+  "release_date": "2026-11-28",
+  "python_tests_passed": 85,
+  "tested_exact_staged_python": true,
+  "source_editor_and_worker_smokes_passed": true,
+  "latest_source_features_passed": true,
+  "frozen_self_test_passed": true,
+  "latest_frozen_features_passed": true,
+  "bundled_and_python_source_hashes_match": true,
+  "manifests_verified": {
+    "SOURCE_MANIFEST.json": 110,
+    "FILE_MANIFEST.json": 714
   },
-  "no_regular_file_exceeds_github_limit": true,
-  "app_sha256": "b8eda84312997b4432910e23e08e16e89cce8331d6b4845a36729a0be2cea806"
+  "changes_limited_to_simulator_folder": true,
+  "all_regular_files_under_github_size_limit": true,
+  "largest_file_bytes": 75416736,
+  "test_log_sha256": "7d318f7d0facec94bd8b4f21d016351eb74ed44a152d0794ca48629e662177e8",
+  "build_info_sha256": "2131bacc6961bea321de241d429ccb0240658f124134c0590234490b4fd7279e"
 }

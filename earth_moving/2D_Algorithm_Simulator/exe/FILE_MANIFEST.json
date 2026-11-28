@@ -1,10 +1,10 @@
 {
-  "date": "2026-11-25",
+  "date": "2026-11-28",
   "files": [
     {
       "path": "2D Algorithm Simulator.exe",
-      "bytes": 8390961,
-      "sha256": "b8eda84312997b4432910e23e08e16e89cce8331d6b4845a36729a0be2cea806"
+      "bytes": 8423888,
+      "sha256": "51e38fffe073ec7342ba3e2e9e6789396a7ba46bcadae9b4b1c9c1b45b3bdc57"
     },
     {
       "path": "_internal/_asyncio.pyd",
@@ -299,7 +299,7 @@
     {
       "path": "_internal/base_library.zip",
       "bytes": 880880,
-      "sha256": "e53bc2b7d4b23a3d2f68751bd280cc3fb138e55a5ed1aea24f2330ec6564afe5"
+      "sha256": "e757aad50e49d22b46e78186df801a7a66c5756590e52f8b73d7fc8a1af9cab7"
     },
     {
       "path": "_internal/charset.dll",
@@ -2698,8 +2698,8 @@
     },
     {
       "path": "BUILD_INFO.json",
-      "bytes": 2241,
-      "sha256": "f13c106b8f073c2824abcc6578bb01200b43a2f183f6e7d3c8f150e02509a6a3"
+      "bytes": 2801,
+      "sha256": "2131bacc6961bea321de241d429ccb0240658f124134c0590234490b4fd7279e"
     },
     {
       "path": "data/live_demo/01_scene.png",
@@ -2773,18 +2773,18 @@
     },
     {
       "path": "data/SIMULATOR_ALGORITHM_GUIDE.html",
-      "bytes": 18788,
-      "sha256": "e3fdb9564aad73b0e09ef2e0dfea4204cb0a997dbd05a18d35e73770959769c9"
+      "bytes": 21101,
+      "sha256": "0bdcb4dd4ec9d66906e704e2168fed5abb98110bda92d098c366f90209aad1f9"
     },
     {
       "path": "data/SIMULATOR_QUICK_GUIDE.html",
-      "bytes": 20699,
-      "sha256": "c3dc69a0a0306ad0f1d101cc0394794e22fa01e011855a03b9e81be9e96d3703"
+      "bytes": 25767,
+      "sha256": "fb993c16e77c11cd73974f388cfd6bbc98fafc891aa6925dc5d8a9e9c9134947"
     },
     {
       "path": "READ ME FIRST.txt",
-      "bytes": 2955,
-      "sha256": "684038f897a36345fe510618ca8dcc1225a3b4d4559fbea8d5ded7408ca3a369"
+      "bytes": 3563,
+      "sha256": "a6f9ee89bb0573f26c703b2ec57e917029ba90ea8c58676e6156294fd939ef48"
     },
     {
       "path": "THIRD_PARTY_LICENSES/0000.txt",

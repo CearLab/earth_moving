@@ -1,0 +1,106 @@
+{
+  "release_date": "2026-11-28",
+  "windows_x64": true,
+  "frozen_self_test_passed": true,
+  "analysis_worker_and_replay_passed": true,
+  "latest_features_passed": true,
+  "clean_search_path": "Windows System32 only",
+  "python_conda_environment_removed": true,
+  "relocated_path_contains_spaces": true,
+  "all_checked_modules_from_bundle": true,
+  "module_paths_relative_to_app": {
+    "numpy": "_internal/numpy/__init__.py",
+    "scipy": "_internal/scipy/__init__.py",
+    "shapely": "_internal/shapely/__init__.py",
+    "pygame": "_internal/pygame/__init__.py",
+    "env": "_internal/env.py"
+  },
+  "material_and_fresh_rebuild_agreement": true,
+  "save_reload_passed": true,
+  "analysis": {
+    "passed": true,
+    "frames_while_worker_ran": 160,
+    "highway_factor_default": 1.25,
+    "methods": {
+      "narrow_scope": {
+        "status": "optimal",
+        "route_mode": "target",
+        "total": 6.82842712474619,
+        "highway_actions": 0
+      },
+      "narrow_hull": {
+        "status": "optimal",
+        "route_mode": "target",
+        "total": 6.82842712474619,
+        "highway_actions": 0
+      },
+      "wide_scope": {
+        "status": "optimal",
+        "route_mode": "target_highway",
+        "total": 5.414213562373095,
+        "highway_actions": 3
+      },
+      "wide_hull": {
+        "status": "optimal",
+        "route_mode": "target_highway",
+        "total": 5.414213562373095,
+        "highway_actions": 3
+      }
+    },
+    "checks": [
+      "real owned worker",
+      "narrow target only",
+      "wide highway transfers",
+      "full material conservation",
+      "fresh route validation",
+      "saved heat replay",
+      "default highway cap"
+    ],
+    "latest_features": {
+      "passed": true,
+      "seeded_deployment": true,
+      "clear_piles": true,
+      "fixed_extent_regrid": true,
+      "target_shapes": [
+        "circle",
+        "rectangle",
+        "ellipse",
+        "semicircle",
+        "l_shape",
+        "concave",
+        "amorphous"
+      ],
+      "pickup_toggle": true,
+      "fee_controls": true,
+      "six_independent_methods": true,
+      "spillage_enabled": true,
+      "nonzero_spill_replay": true,
+      "score_bounds_and_replay": true,
+      "frames_while_worker_ran": 194
+    }
+  },
+  "latest_features": {
+    "passed": true,
+    "seeded_deployment": true,
+    "clear_piles": true,
+    "fixed_extent_regrid": true,
+    "target_shapes": [
+      "circle",
+      "rectangle",
+      "ellipse",
+      "semicircle",
+      "l_shape",
+      "concave",
+      "amorphous"
+    ],
+    "pickup_toggle": true,
+    "fee_controls": true,
+    "six_independent_methods": true,
+    "spillage_enabled": true,
+    "nonzero_spill_replay": true,
+    "score_bounds_and_replay": true,
+    "frames_while_worker_ran": 194
+  },
+  "seconds": 16.218000000109896,
+  "limitations": "Development Windows machine only; no separate clean Windows PC/VM or native visible-window check in this release run."
+}

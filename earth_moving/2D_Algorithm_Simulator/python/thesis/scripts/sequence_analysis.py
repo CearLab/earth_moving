@@ -3,7 +3,7 @@
 Routes come from the authoritative planner, not a second path planner.
 Target-only states cache remaining-pile subsets. Highway-enabled states cache
 complete material distributions and rebuild target routes, heat and connectors.
-Spillage is not enabled in sequence analysis.
+Optional spillage uses the shared deterministic material-transfer predictor.
 """
 from __future__ import annotations
 
@@ -23,6 +23,8 @@ from seminar_scenario import ROOT, build
 from source_hull import source_hull
 from pickup_geometry import point_cell_distance,cell_cell_distance
 from sequence_material import heat_snapshot
+from scene_geometry import cell_size
+from sequence_cost import penalty_settings,enabled_fees,penalty_components,objective_value,has_approach
 
 
 def material_lower_bound(piles,terminals,position,objective,cell_contact,nearest=None):
@@ -64,6 +66,12 @@ class Action:
     next_state: tuple | None=None
     delivers: bool=True
     endpoint_objects: int=0
+    distance_scale: float=1.
+    delivered_amount: int | None=None
+    deposits: tuple=()
+    spilled: int=0
+    push_fee: float=0.
+    approach_fee: float=0.
 
     @property
     def start(self):
@@ -82,6 +90,8 @@ it is never picked up again and cannot affect target-route selection. A replay
 test checks this against actual material transfer including occupied endpoints.
     """
     def __init__(self, config,source_rule='all'):
+        self.dynamic=False;self.distance_scale=cell_size(config)
+        self.push_fee,self.approach_fee=enabled_fees(config)
         if source_rule not in ['all','hull']:raise ValueError('source_rule must be all or hull')
         self.source_rule=source_rule
         self.hull_cache={}
@@ -136,7 +146,8 @@ test checks this against actual material transfer including occupied endpoints.
             if not removed & (1 << self.index[(c.x, c.y)]):
                 raise ValueError('Action does not remove its source.')
             length = sum(math.dist(a, b) for a, b in zip(route, route[1:]))
-            actions.append(Action((c.x, c.y), route, removed, length, objects,collected))
+            actions.append(Action((c.x, c.y), route, removed, length*self.distance_scale, objects,collected,
+                                  distance_scale=self.distance_scale,push_fee=self.push_fee,approach_fee=self.approach_fee))
         self.cache[mask] = tuple(actions)
 
     def actions(self, mask):
@@ -158,10 +169,10 @@ test checks this against actual material transfer including occupied endpoints.
         key = (mask, position,objective)
         if key in self.mst_cache:
             return self.mst_cache[key]
-        bound=material_lower_bound(self.material_items(mask),self.terminals,position,objective,self.cell_contact,
+        bound=self.distance_scale*material_lower_bound(self.material_items(mask),self.terminals,position,objective,self.cell_contact,
                                    [d for i,d in enumerate(self.nearest) if mask & (1<<i)])
-        self.mst_cache[key] = bound
-        return bound
+        self.mst_cache[key] = bound+self.push_fee
+        return bound+self.push_fee
 
 
 class HighwayProblem:
@@ -171,13 +182,15 @@ class HighwayProblem:
     Deposits into the target remain present in builds and cannot be collected
     again. No highway, heat or route is reused from a different distribution.
     """
-    def __init__(self,config,source_rule='all'):
+    def __init__(self,config,source_rule='all',include_highways=True):
         if source_rule not in ('all','hull'):raise ValueError('source_rule must be all or hull')
-        if config.get('spillage',{}).get('enabled',False):
-            raise ValueError('Sequence analysis currently requires spillage OFF.')
+        self.dynamic=True;self.include_highways=include_highways
+        self.spillage_enabled=config.get('spillage',{}).get('enabled',False)
+        self.distance_scale=cell_size(config)
+        self.push_fee,self.approach_fee=enabled_fees(config)
         self.config=copy.deepcopy(config);self.source_rule=source_rule
         self.cell_contact=config.get('pickup_mode','waypoints')=='cell_intersections'
-        env=build(self.config)
+        env=build(self.config,target_only=not include_highways)
         self.target_cells=frozenset((c.x,c.y) for c in env.all_cells if c.is_target_zone)
         self.terminals=tuple((x+.5,y+.5) for x,y in sorted(self.target_cells))
         if not self.terminals:raise ValueError('Target must contain at least one grid-cell center.')
@@ -202,7 +215,7 @@ class HighwayProblem:
         counts={(x,y):n for x,y,n in state};items=self.material_items(state)
         index={p[:2]:i for i,p in enumerate(items)};actions=[]
         for cell in sorted(env.cells_with_objects,key=lambda c:(c.x,c.y)):
-            for kind in ('target','highway'):
+            for kind in (('target','highway') if self.include_highways else ('target',)):
                 raw=getattr(cell,'best_path_'+kind) or []
                 route=tuple((c.x,c.y) for c in raw)
                 if len(route)<2:continue
@@ -221,8 +234,9 @@ class HighwayProblem:
                         raise ValueError('Highway route exceeds the configured length cap.')
                 collected=tuple(sorted((c.x,c.y) for c in env.pickup_cells(raw)))
                 if (cell.x,cell.y) not in collected:raise ValueError('Route does not collect its source.')
+                prediction=env.predict_transfer(raw,self.spillage_enabled)
                 following=counts.copy();amount=sum(following.pop(p,0) for p in collected)
-                following[endpoint]=following.get(endpoint,0)+amount
+                for p,n in prediction['deposits'].items():following[p]=following.get(p,0)+n
                 next_state=tuple(sorted((x,y,n) for (x,y),n in following.items() if n))
                 if sum(n for x,y,n in next_state)!=self.total_objects:raise ValueError('Material conservation failed.')
                 if next_state==state:continue
@@ -231,8 +245,12 @@ class HighwayProblem:
                     raise ValueError('An action disturbed delivered material.')
                 removed=sum(1<<index[p] for p in collected)
                 length=sum(math.dist(a,b) for a,b in zip(route,route[1:]))
-                actions.append(Action((cell.x,cell.y),route,removed,length,amount,collected,
-                                      kind,next_state,delivers,counts.get(endpoint,0) if not delivers else 0))
+                actions.append(Action((cell.x,cell.y),route,removed,length*self.distance_scale,amount,collected,
+                                      kind,next_state,delivers,counts.get(endpoint,0) if not delivers else 0,
+                                      distance_scale=self.distance_scale,delivered_amount=prediction['delivered'],
+                                      deposits=tuple((x,y,n) for (x,y),n in sorted(prediction['deposits'].items())),
+                                      spilled=prediction['spilled'] if self.spillage_enabled else 0,
+                                      push_fee=self.push_fee,approach_fee=self.approach_fee))
         self.cache[state]=tuple(actions)
 
     def snapshot(self,state):
@@ -244,7 +262,7 @@ class HighwayProblem:
 
     def actions(self,state):
         if state not in self.cache:
-            env=build(self.config,material=[list(p) for p in state])
+            env=build(self.config,material=[list(p) for p in state],target_only=not self.include_highways)
             self.target_builds+=1;self._record(state,env)
         actions=self.cache[state]
         if self.source_rule=='hull':
@@ -256,21 +274,22 @@ class HighwayProblem:
     def lower_bound(self,state,position,objective):
         if self.is_goal(state):return 0.
         items=self.material_items(state)
-        if objective=='pushing' and self.cell_contact:
+        if self.spillage_enabled or (objective=='pushing' and self.cell_contact):
             # Intermediate whole-cell deposits permit picking a pile up from a
             # different contact point on its new square. The old farthest-pile
             # push bound is not valid across arbitrarily many such transfers.
             # A final nonzero grid-center push still costs at least one unit.
-            return 1.
+            return self.distance_scale+self.push_fee
         key=(state,position,objective)
         if key not in self.mst_cache:
-            self.mst_cache[key]=material_lower_bound(items,self.terminals,position,objective,self.cell_contact)
-        return self.mst_cache[key]
+            self.mst_cache[key]=self.distance_scale*material_lower_bound(items,self.terminals,position,objective,self.cell_contact)
+        return self.mst_cache[key]+self.push_fee
 
 
 def action_cost(action, position, objective):
-    reposition = math.dist(position, action.start)
-    return action.pushing + (reposition if objective == 'total' else 0.0)
+    reposition = math.dist(position, action.start)*action.distance_scale
+    fees=sum(penalty_components(reposition,action.push_fee,action.approach_fee))
+    return action.pushing + (reposition if objective == 'total' else 0.0)+fees
 
 
 def gap_metrics(lower,upper):
@@ -285,28 +304,40 @@ def gap_metrics(lower,upper):
 def sequence_record(sequence, initial_position,problem=None):
     position = initial_position
     pushing = repositioning = target_pushing = highway_pushing = 0.0
+    push_penalties=approach_penalties=0.;approach_actions=0
     steps = []
     for action in sequence:
-        approach = math.dist(position, action.start)
+        approach = math.dist(position, action.start)*action.distance_scale
+        push_fee,approach_fee=penalty_components(approach,action.push_fee,action.approach_fee)
+        push_penalties+=push_fee;approach_penalties+=approach_fee
+        approach_actions+=int(has_approach(approach))
         pushing += action.pushing
         if action.kind=='highway':highway_pushing+=action.pushing
         else:target_pushing+=action.pushing
         repositioning += approach
         steps.append(dict(source_cell=action.source, route_cells=action.path,
                           start=action.start, end=action.end,
-                          action_type=action.kind,objects_delivered=action.objects if action.delivers else 0,
+                          action_type=action.kind,objects_delivered=(action.delivered_amount if action.delivered_amount is not None else action.objects if action.delivers else 0),
                           objects_collected=action.objects,objects_transferred=action.objects-action.endpoint_objects,
                           merged_objects=action.endpoint_objects,delivers=action.delivers,
                           piles_collected=action.removed.bit_count(),
                           collected_cells=action.collected_cells,
-                          pushing=action.pushing, repositioning=approach))
+                          pushing=action.pushing, repositioning=approach,
+                          push_penalty=push_fee,approach_penalty=approach_fee,penalty=push_fee+approach_fee,
+                          total_score=action.pushing+approach+push_fee+approach_fee,
+                          pushing_score=action.pushing+push_fee+approach_fee,
+                          deposits=action.deposits,spilled_objects=action.spilled))
         position = action.end
     record=dict(steps=steps, pushing=pushing, repositioning=repositioning,
                 target_pushing=target_pushing,highway_pushing=highway_pushing,
                 target_actions=sum(a.kind=='target' for a in sequence),
                 highway_actions=sum(a.kind=='highway' for a in sequence),
-                total=pushing + repositioning)
-    if isinstance(problem,HighwayProblem):
+                total=pushing + repositioning,
+                push_penalties=push_penalties,approach_penalties=approach_penalties,
+                penalties=push_penalties+approach_penalties,approach_actions=approach_actions,
+                total_score=pushing+repositioning+push_penalties+approach_penalties,
+                pushing_score=pushing+push_penalties+approach_penalties)
+    if isinstance(problem,HighwayProblem) and problem.include_highways:
         states=[problem.full]+[action.next_state for action in sequence]
         record['heatmaps']=[problem.snapshot(state) for state in states]
     return record
@@ -321,17 +352,25 @@ def validate_sequence(problem,best,initial_position,cancel=None):
                      a.kind==step.get('action_type','target') and a.path==tuple(map(tuple,step['route_cells']))),None)
         if action is None or action.path!=tuple(map(tuple,step['route_cells'])):
             raise ValueError('Shared sequence is not a legal planner-selected route sequence.')
-        if (action.objects if action.delivers else 0)!=step['objects_delivered'] or set(action.collected_cells)!=set(map(tuple,step['collected_cells'])):
+        delivered=action.delivered_amount if action.delivered_amount is not None else action.objects if action.delivers else 0
+        if delivered!=step['objects_delivered'] or set(action.collected_cells)!=set(map(tuple,step['collected_cells'])):
             raise ValueError('Shared sequence pickup accounting does not match the planner.')
         if step.get('objects_collected',action.objects)!=action.objects:raise ValueError('Invalid pickup accounting.')
         if step.get('objects_transferred',action.objects-action.endpoint_objects)!=action.objects-action.endpoint_objects:
             raise ValueError('Invalid highway transfer amount.')
         if step.get('merged_objects',action.endpoint_objects)!=action.endpoint_objects or step.get('delivers',action.delivers)!=action.delivers:
             raise ValueError('Invalid merge or delivery accounting.')
+        if (getattr(problem,'spillage_enabled',False) or step.get('deposits')) and tuple(map(tuple,step.get('deposits',())))!=action.deposits:
+            raise ValueError('Saved deposits disagree with material-transfer prediction')
+        expected_push,expected_approach=penalty_components(math.dist(initial_position if not sequence else sequence[-1].end,action.start)*action.distance_scale,
+                                                        action.push_fee,action.approach_fee)
+        for name,value in [('push_penalty',expected_push),('approach_penalty',expected_approach),('penalty',expected_push+expected_approach)]:
+            if name in step and not math.isclose(step[name],value,abs_tol=1e-8):raise ValueError('Saved setup penalties do not match settings')
         sequence.append(action);mask=problem.transition(mask,action)
     if not problem.is_goal(mask):raise ValueError('Shared sequence does not finish delivery.')
     actual=sequence_record(tuple(sequence),initial_position,problem)
-    for field in ['pushing','repositioning','total','target_pushing','highway_pushing']:
+    for field in ['pushing','repositioning','total','target_pushing','highway_pushing',
+                  'push_penalties','approach_penalties','penalties','total_score','pushing_score','approach_actions']:
         if field not in best:continue
         if not math.isclose(actual[field],best[field],rel_tol=1e-10,abs_tol=1e-8):
             raise ValueError('Shared sequence distance does not match its geometry.')
@@ -354,9 +393,9 @@ or claim unrestricted optimality merely because a hull search was optimal.
     if upper is not None and hull['upper_bound']>=upper-1e-9:
         return dict(adopted=False,reason='unrestricted incumbent already at least as good')
     started=time.monotonic()
-    problem=(HighwayProblem if unrestricted.get('route_mode','target')=='target_highway' else TargetProblem)(unrestricted['config'])
+    problem=make_problem(unrestricted['config'],unrestricted.get('route_mode','target'))
     actual=validate_sequence(problem,hull['best'],unrestricted['initial_position'],cancel)
-    cost=actual[unrestricted['objective']]
+    cost=objective_value(actual,unrestricted['objective'])
     if not math.isclose(cost,hull['upper_bound'],rel_tol=1e-10,abs_tol=1e-8):
         raise ValueError('Donated upper bound does not match the validated sequence.')
     if upper is not None and cost>=upper-1e-9:return dict(adopted=False,reason='no numerical improvement')
@@ -376,6 +415,12 @@ or claim unrestricted optimality merely because a hull search was optimal.
     unrestricted['shared_solution_validation_builds']=problem.target_builds
     return dict(adopted=True,previous_upper_bound=upper,validated_upper_bound=cost,
                 validation_seconds=time.monotonic()-started)
+
+
+def make_problem(config,route_mode='target',source_rule='all'):
+    if route_mode=='target_highway' or config.get('spillage',{}).get('enabled',False):
+        return HighwayProblem(config,source_rule,include_highways=route_mode=='target_highway')
+    return TargetProblem(config,source_rule)
 
 
 def solve(config, initial_position, *, objective='total', time_limit=30.0,
@@ -408,7 +453,8 @@ No result is labelled optimal just because its time/expansion limit was reached.
     if max_expansions is not None and max_expansions < 0:
         raise ValueError('max_expansions must be nonnegative, or None.')
     started = time.monotonic()
-    problem = (HighwayProblem if route_mode=='target_highway' else TargetProblem)(config,source_rule=source_rule)
+    problem = make_problem(config,route_mode,source_rule)
+    spill=config.get('spillage',{}).get('enabled',False)
     effective_iterations=min(stochastic_iterations,256) if search_mode=='hybrid' and len(problem.piles)<=12 else stochastic_iterations
     root_lb = problem.lower_bound(problem.full, initial_position, objective)
     improvements=0
@@ -428,6 +474,8 @@ No result is labelled optimal just because its time/expansion limit was reached.
             progress(dict(status='running', phase=phase, objective=objective,
                           search_mode=search_mode,random_seed=random_seed,
                           route_mode=route_mode,
+                          action_penalties=penalty_settings(config),
+                          cost_measure='distance plus setup penalties' if problem.push_fee or problem.approach_fee else 'distance',
                           stochastic_attempts=stochastic_attempts,stochastic_completions=stochastic_completions,
                           stochastic_improvements=stochastic_improvements,worse_moves_accepted=worse_moves_accepted,restarts=restarts,
                           source_rule=source_rule,
@@ -452,11 +500,11 @@ No result is labelled optimal just because its time/expansion limit was reached.
         sequence=list(prefix)
         first=True
         visited={mask}
-        horizon=max(16,4*len(problem.piles))
+        horizon=max(16,4*len(problem.piles),4*getattr(problem,'total_objects',0) if spill else 0)
         while not problem.is_goal(mask) and not stopped():
             choices=problem.actions(mask)
             if target_only:choices=tuple(a for a in choices if a.kind=='target')
-            if route_mode=='target_highway':
+            if problem.dynamic:
                 choices=tuple(a for a in choices if problem.transition(mask,a) not in visited)
                 if len(sequence)-len(prefix)>=horizon:return None
             if prefer_hull:
@@ -478,20 +526,23 @@ No result is labelled optimal just because its time/expansion limit was reached.
         return tuple(sequence) if problem.is_goal(mask) else None
     # A fast feasible incumbent, not an assumed straight-delivery upper bound.
     mask, position, greedy = problem.full, initial_position, []
+    greedy_visited={mask}
     while not problem.is_goal(mask) and not stopped():
         choices = problem.actions(mask)
-        if route_mode=='target_highway':choices=tuple(a for a in choices if a.kind=='target')
+        if problem.dynamic:
+            choices=tuple(a for a in choices if a.kind=='target' and problem.transition(mask,a) not in greedy_visited)
         if not choices:
             break
         action = min(choices, key=lambda a: (action_cost(a, position, objective) / a.removed.bit_count(),
                                             a.source))
         greedy.append(action)
         mask = problem.transition(mask,action)
+        greedy_visited.add(mask)
         position = action.end
         report('Finding a complete sequence', root_lb)
     incumbent = tuple(greedy) if problem.is_goal(mask) else None
     best_record = sequence_record(incumbent, initial_position) if incumbent is not None else None
-    upper = best_record[objective] if best_record is not None else math.inf
+    upper = objective_value(best_record,objective) if best_record is not None else math.inf
     initial_upper = upper
     initial_upper_for_report=upper if math.isfinite(upper) else None
     if incumbent is not None:best_found_seconds=time.monotonic()-started
@@ -503,7 +554,7 @@ No result is labelled optimal just because its time/expansion limit was reached.
         rollout_attempts+=1
         candidate=finish_sequence(problem.full,initial_position,prefer_hull=True)
         if candidate is not None:
-            cost=sequence_record(candidate,initial_position)[objective]
+            cost=objective_value(sequence_record(candidate,initial_position),objective)
             if cost<upper-1e-9:
                 incumbent,upper=candidate,cost
                 improvements+=1;rollout_improvements+=1
@@ -539,7 +590,7 @@ No result is labelled optimal just because its time/expansion limit was reached.
                                       prefer_hull=(source_rule=='all' and iteration%3!=2))
             if candidate is not None:
                 stochastic_completions+=1
-                cost=sequence_record(candidate,initial_position)[objective]
+                cost=objective_value(sequence_record(candidate,initial_position),objective)
                 temperature=max(1e-8,(.08*upper if math.isfinite(upper) else 1.)*(.90**(iteration%32)))
                 delta=cost-current_cost
                 accept=current is None or delta<=0 or rng.random()<math.exp(-min(745.,delta/temperature))
@@ -557,7 +608,9 @@ No result is labelled optimal just because its time/expansion limit was reached.
     counter = itertools.count()
     frontier = [(root_lb, next(counter), 0.0, problem.full, initial_position, ())]
     def key(mask, position):
-        return (mask, position if objective == 'total' else None)
+        # Even a pushing-only score depends on rover position when nonzero
+        # empty approaches incur a fee. Do not merge those distinct arrivals.
+        return (mask, position if objective == 'total' or problem.approach_fee>0 else None)
     arrivals = {key(problem.full, initial_position): 0.0}
     expanded = 0
     reason = None
@@ -585,7 +638,7 @@ No result is labelled optimal just because its time/expansion limit was reached.
             rollout_attempts+=1
             candidate=finish_sequence(mask,position,sequence,prefer_hull=(source_rule=='all' and (expanded//16)%2==0))
             if candidate is not None:
-                cost=sequence_record(candidate,initial_position)[objective]
+                cost=objective_value(sequence_record(candidate,initial_position),objective)
                 if cost<upper-1e-9:
                     incumbent,upper=candidate,cost
                     improvements+=1;rollout_improvements+=1
@@ -629,8 +682,11 @@ No result is labelled optimal just because its time/expansion limit was reached.
     else:
         status = reason
         lower = min(upper, frontier[0][0])
-    result = dict(schema_version=2 if route_mode=='target_highway' else 1, status=status, objective=objective,
-                  route_mode=route_mode,
+    result = dict(schema_version=4 if problem.push_fee or problem.approach_fee else 3 if spill else 2 if route_mode=='target_highway' else 1, status=status, objective=objective,
+                  route_mode=route_mode,spillage_enabled=spill,distance_scale=problem.distance_scale,
+                  action_penalties=penalty_settings(config),
+                  cost_measure='distance plus setup penalties' if problem.push_fee or problem.approach_fee else 'distance',
+                  penalty_bound_note='At least one pushing setup fee is required if material remains; approach setup fees are optimistically zero in the geometric relaxation.',
                   search_mode=search_mode,random_seed=random_seed,stochastic_iterations=stochastic_iterations,
                   effective_stochastic_iteration_limit=effective_iterations,
                   stochastic_attempts=stochastic_attempts,stochastic_completions=stochastic_completions,
@@ -643,7 +699,7 @@ No result is labelled optimal just because its time/expansion limit was reached.
                                          intensification_interval=4,hull_guided_proposal_fraction=2/3,
                                          uniform_exploration_probability=.1,
                                          reheat_interval=32,cooling=.90,temperature_cost_fraction=.08),
-                  repair_step_limit=max(16,4*len(problem.piles)) if route_mode=='target_highway' else None,
+                  repair_step_limit=max(16,4*len(problem.piles),4*problem.total_objects if spill else 0) if problem.dynamic else None,
                   source_rule=source_rule,
                   pickup_mode=problem.config.get('pickup_mode','waypoints'),
                   initial_position=initial_position, config=copy.deepcopy(config),
@@ -658,12 +714,15 @@ No result is labelled optimal just because its time/expansion limit was reached.
                   best=sequence_record(incumbent, initial_position,problem) if incumbent is not None else None,
                   expanded_states=expanded, target_builds=problem.target_builds,
                   cached_material_states=len(problem.cache), elapsed_seconds=time.monotonic() - started,
-                  scope=('best sequence of planner-selected target and highway routes; dynamic heat; no spillage' if route_mode=='target_highway'
+                  scope=('best sequence of planner-selected '+('target and highway' if route_mode=='target_highway' else 'target')+' routes with modeled spillage' if spill else
+                         'best sequence of planner-selected target and highway routes; dynamic heat; no spillage' if route_mode=='target_highway'
                          else 'best sequence of planner-selected target routes; no spillage or staging'),
-                  distance_units='grid units; cell centers; complete waypoint polylines',
-                  route_update=('fresh target routes, velocity, heatmap and highway routes per unseen full material distribution' if route_mode=='target_highway'
+                  distance_units='map units; cell centers; complete waypoint polylines' if 'world_size' in config else 'grid units; cell centers; complete waypoint polylines',
+                  route_update=('fresh target routes with spillage per unseen full material distribution' if spill and route_mode=='target' else
+                                'fresh target routes, velocity, heatmap and highway routes per unseen full material distribution' if route_mode=='target_highway'
                                 else 'fresh target-only build once per unseen remaining-pile subset'),
-                  lower_bound_note=('Whole-cell intermediate deposits: pushing-only lower bound is one mandatory grid step; total-travel bound is the region MST.'
+                  lower_bound_note=('Spillage uses a conservative one-grid-step lower bound; deposit predictions do not justify the no-spillage geometric bound.' if spill else
+                                    'Whole-cell intermediate deposits: pushing-only lower bound is one mandatory grid step; total-travel bound is the region MST.'
                                     if route_mode=='target_highway' and problem.cell_contact else 'Geometric region/center relaxation.'),
                   numeric_precision='Python double precision; bounds subject to floating-point roundoff')
     result.update(gap_metrics(lower,upper))
@@ -672,15 +731,15 @@ No result is labelled optimal just because its time/expansion limit was reached.
     return result
 
 
-def comparison_route_mode(method,route_mode='target'):
+def comparison_route_mode(method,route_mode='target',compare_wide=False):
     """The Tom-like narrow baseline never includes highway/staging actions."""
     if route_mode not in ('target','target_highway'):raise ValueError('Unknown analysis route mode')
-    if method not in ('narrow_scope','narrow_hull','wide_scope','wide_hull'):
+    if method not in ('narrow_scope','narrow_hull','wide_scope','wide_hull','wide_target','wide_target_hull'):
         raise ValueError('Unknown comparison method')
-    return 'target' if method.startswith('narrow') else route_mode
+    return 'target' if method.startswith(('narrow','wide_target')) else 'target_highway' if compare_wide else route_mode
 
 
-def comparison_configs(config, wide_angle=45.0, narrow_angle=3.0,include_hull=False,*,respect_scene_settings=False,route_mode='target'):
+def comparison_configs(config, wide_angle=45.0, narrow_angle=3.0,include_hull=False,*,respect_scene_settings=False,route_mode='target',compare_wide=False):
     """Build paired arms; the UI wide arm follows the scene when requested.
 
     Legacy explicit-angle comparisons remain available for frozen experiments.
@@ -690,24 +749,23 @@ def comparison_configs(config, wide_angle=45.0, narrow_angle=3.0,include_hull=Fa
         raise ValueError('wide_angle must be in (0, 180].')
     if not math.isfinite(narrow_angle) or not 0 <= narrow_angle <= 5:
         raise ValueError('narrow_angle must be in [0, 5].')
-    if respect_scene_settings and config.get('spillage',{}).get('enabled',False):
-        raise ValueError('Sequence analysis does not yet support spillage. Turn spillage off in Parameters before Analyze.')
     result = {}
     for name, angle in [('narrow_scope', narrow_angle), ('wide_scope', wide_angle)]:
         method = copy.deepcopy(config)
         method.setdefault('pickup_mode','cell_intersections')
-        method.setdefault('spillage', {})['enabled'] = False
+        method.setdefault('spillage', {}).setdefault('enabled',False)
         if not respect_scene_settings or name=='narrow_scope':
             method.setdefault('planner', {}).update(target_visibility_mode='fixed',
                                                      target_angle_tolerance=angle)
-            if comparison_route_mode(name,route_mode)=='target_highway':
+            if comparison_route_mode(name,route_mode,compare_wide)=='target_highway':
                 method['planner'].update(highway_visibility_mode='fixed',highway_angle_tolerance=angle)
         result[name] = method
+    if compare_wide:result={'narrow_scope':result['narrow_scope'],'wide_target':copy.deepcopy(result['wide_scope']),'wide_scope':result['wide_scope']}
     if include_hull:
-        result={'narrow_scope':result['narrow_scope'],
-                'narrow_hull':copy.deepcopy(result['narrow_scope']),
-                'wide_scope':result['wide_scope'],
-                'wide_hull':copy.deepcopy(result['wide_scope'])}
+        expanded={}
+        for name,method in result.items():
+            expanded[name]=method;expanded[name.replace('_scope','')+'_hull']=copy.deepcopy(method)
+        result=expanded
     return result
 
 
@@ -716,6 +774,9 @@ def provenance():
              'thesis/scripts/analysis_job.py', 'thesis/scripts/interactive_scenario.py',
              'thesis/scripts/sequence_replay.py',
              'thesis/scripts/sequence_material.py',
+             'thesis/scripts/sequence_cost.py',
+             'thesis/scripts/scene_geometry.py','Hybrid Orchestrator/target_zones.py',
+             'Hybrid Orchestrator/scenario_configs.py','Hybrid Orchestrator/pebble_profiles.py',
              'thesis/scripts/source_hull.py',
              'Hybrid Orchestrator/env.py', 'Hybrid Orchestrator/search.py',
              'Hybrid Orchestrator/cell.py', 'Hybrid Orchestrator/spillage_model.py']
@@ -730,6 +791,7 @@ def main():
     parser.add_argument('--wide-angle', type=float, default=45.0)
     parser.add_argument('--narrow-angle', type=float, default=3.0)
     parser.add_argument('--compare-hull',action='store_true')
+    parser.add_argument('--compare-wide',action='store_true',help='Independently compare wide target-only and target+highway variants')
     parser.add_argument('--share-hull-solutions',action='store_true',help='Explicit optional sharing; OFF for independent comparison')
     parser.add_argument('--search-mode',choices=['hybrid','bound','annealing'],default='hybrid')
     parser.add_argument('--routes',choices=['target','target_highway'],default='target',help='Wide-arm actions; the narrow comparison always uses target routes only')
@@ -752,13 +814,15 @@ def main():
                                time_limit=args.seconds, max_expansions=args.max_expansions,
                                source_rule='hull' if name.endswith('_hull') else 'all',
                                search_mode=args.search_mode,random_seed=args.seed,stochastic_iterations=args.stochastic_iterations,
-                               route_mode=comparison_route_mode(name,args.routes))
-                   for name, method in comparison_configs(config, args.wide_angle,args.narrow_angle,args.compare_hull,route_mode=args.routes).items()}
+                               route_mode=comparison_route_mode(name,args.routes,args.compare_wide))
+                   for name, method in comparison_configs(config, args.wide_angle,args.narrow_angle,args.compare_hull,route_mode=args.routes,compare_wide=args.compare_wide).items()}
         independent=copy.deepcopy(results)
         transfers=[]
         if args.compare_hull and args.share_hull_solutions:
             for name,donor in [('narrow_scope','narrow_hull'),('wide_scope','wide_hull')]:
                 transfers.append(dict(receiver=name,donor=donor,**share_hull_solution(results[name],results[donor])))
+            if args.compare_wide:
+                transfers.append(dict(receiver='wide_target',donor='wide_target_hull',**share_hull_solution(results['wide_target'],results['wide_target_hull'])))
     payload = dict(source_sha256=provenance(), original_scene=config, methods=results,
                    independent_methods=independent,shared_incumbents=transfers,
                    sharing_enabled=args.share_hull_solutions,

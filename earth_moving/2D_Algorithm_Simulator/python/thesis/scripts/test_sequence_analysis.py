@@ -143,7 +143,7 @@ class SequenceTests(unittest.TestCase):
         config = fixture()
         config['spillage']['enabled'] = True
         with self.assertRaises(ValueError):
-            solve(config, (.5, .5))
+            TargetProblem(config)
         with self.assertRaises(ValueError):
             solve(fixture(), (math.nan, 0))
 

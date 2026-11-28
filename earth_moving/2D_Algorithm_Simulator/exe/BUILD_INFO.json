@@ -1,5 +1,5 @@
 {
-  "build_date": "2026-11-25",
+  "build_date": "2026-11-28",
   "python": "3.10.21 | packaged by conda-forge | (main, Aug 21 2026, 22:38:44) [MSC v.1944 64 bit (AMD64)]",
   "packages": {
     "numpy": "2.2.6",
@@ -19,20 +19,25 @@
     "pyinstaller": "6.22.3"
   },
   "source_sha256": {
-    "thesis/scripts/interactive_scenario.py": "7419ddaa6e26286a5f25ec9dcc7fa62af096b3e6915a83973c50faa442d6f8fc",
-    "thesis/scripts/seminar_scenario.py": "ebf934e909880ca92959b556ac771ab9ff74bf67794a427ed4f90fd832b027ba",
+    "thesis/scripts/interactive_scenario.py": "97224b1a2b3ae29ce7c866b71e5c2e034ad205b7097537ee31c7a669a6ca1ad7",
+    "thesis/scripts/seminar_scenario.py": "23731ffc78f83f0fafe172ee1a7a5e72c878942dcb74093991a654832ef3c59e",
     "thesis/scripts/simulator_paths.py": "2f34fe75782a065ca9092c555db9e4448985bfce560ae1ee33a3eba9d75e08ee",
     "thesis/scripts/standalone_entry.py": "cd7766b43cb53298252ec563b382f8ffdd52bcb0f6a901d7562ea182fde8d783",
-    "thesis/scripts/simulator_smoke.py": "de4e0795c739b6761a97e4a0e3f0e132f2eafb643a945328623bedd28190122f",
-    "thesis/scripts/analysis_job.py": "7269498abccd8f867720013b10f512be191a040e45bc570f58ec152523b6b58c",
-    "thesis/scripts/sequence_analysis.py": "af3379dc2a8f478402ed95f3ad9888077503f8536d911fbe15b7201ce95f1cab",
-    "thesis/scripts/sequence_replay.py": "4b184807d037d57ad7a435c5c4bc34a149a30bfe91ccf8267eb1978ec6a1cd57",
+    "thesis/scripts/simulator_smoke.py": "cf1b1ae0ff7050872d786de5d2a2fda5b122f62fb52c8e264aa3577c4e97aa72",
+    "thesis/scripts/analysis_job.py": "924f5f1125a7e64273dcaed0c38c4742ce33bffff48f36d6f67d4d6aae521d29",
+    "thesis/scripts/sequence_analysis.py": "fc76f42a93d87854c193d7f0a74aedb70e1e2f635d804fc41443f13e5ab8734f",
+    "thesis/scripts/sequence_replay.py": "57b911248fef829dda88cca1cdd059fbe21370ed8fb2971556924c0d5795071f",
     "thesis/scripts/sequence_material.py": "e311ac32de0855db245fb2b5ca6db5a5778fdecf483519e5afb1ed08beab3945",
-    "thesis/scripts/source_hull.py": "7bb4cebf865c1a9f7ffbdecbd9d1b9c48a8ebfc33cbe4ae8b496d4419a8ae96b",
-    "Hybrid Orchestrator/env.py": "3a4de5bc196b80235fea15b2df79b7ff3f2a29a30901bbdba3428a1ff27f1b7f",
+    "thesis/scripts/sequence_cost.py": "58dc74e3e24402b2b09b6cdef0c5966161127ddddbed34f9728b17e20534c902",
+    "thesis/scripts/source_hull.py": "d8da87dd31bd0578c42fca6145c9e1fc0cda2fdaea79ff8d8a5ca26d0cf57a4f",
+    "thesis/scripts/scene_geometry.py": "b0f85879c86705ace5932627ee841133ca617994e14b01397ebbea55a5f49ec6",
+    "Hybrid Orchestrator/target_zones.py": "926c9cca85cd82ad2092a4d3121401ada412e405d0278e5d5e3074ea9aeff21a",
+    "Hybrid Orchestrator/scenario_configs.py": "06b1e086b05503fa7db8811261a3d03dce0522eb930bbe63e4a762a130543b39",
+    "Hybrid Orchestrator/pebble_profiles.py": "9a5fa2c24045cb2d7e076de0b3fedecdf2233eddb132ab5f9e75e5ccdfb36033",
+    "Hybrid Orchestrator/env.py": "0c3dcae24fca810d72700c4a937e022f2ca4a9e406e9e0bda3e5902cc61fe110",
     "Hybrid Orchestrator/search.py": "6559174cca70a9315f08406b591c42a8c5ac260962e0166de40cf11b50428f9d",
     "Hybrid Orchestrator/cell.py": "f2f8f9cc0b946155ce223400453a6f3ba64c9fe5dbdf120c7c7bb8b85f07fad7",
-    "Hybrid Orchestrator/spillage_model.py": "458f6d44d5c4235fe23bc3faa0522c2e25910f5f8da2e138b3941767be403ebe",
+    "Hybrid Orchestrator/spillage_model.py": "f101984141be8d76a86d48de6573ba864321a8e2a817bd2ef7f5217821189b5a",
     "Hybrid Orchestrator/pickup_geometry.py": "ad2e0bddc918ca7b25e37a1198aa215c401c0d5442769f851ba7e58151d0ed3d"
   }
 }

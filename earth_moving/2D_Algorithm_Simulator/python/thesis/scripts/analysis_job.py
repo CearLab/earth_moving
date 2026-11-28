@@ -90,6 +90,9 @@ class AnalysisJob:
                 status = 'cancelled' if self.cancel_at is not None else 'error'
                 self.payload['status'] = status
                 names=['narrow_scope','narrow_hull','wide_scope','wide_hull'] if self.request.get('compare_hull') else ['narrow_scope','wide_scope']
+                if self.request.get('compare_wide'):
+                    names=['narrow_scope','wide_target','wide_scope']
+                    if self.request.get('compare_hull'):names=[variant for name in names for variant in (name,name.replace('_scope','')+'_hull')]
                 for name in names:
                     item = self.payload.setdefault('methods', {}).setdefault(name, {})
                     if item.get('status') not in ['optimal', 'infeasible', 'time_limit', 'expansion_limit', 'error']:
@@ -113,6 +116,9 @@ def run_worker(request_path, directory):
     directory = Path(directory)
     request = json.loads(Path(request_path).read_text(encoding='utf-8'))
     names=['narrow_scope','narrow_hull','wide_scope','wide_hull'] if request.get('compare_hull') else ['narrow_scope','wide_scope']
+    if request.get('compare_wide'):
+        names=['narrow_scope','wide_target','wide_scope']
+        if request.get('compare_hull'):names=[variant for name in names for variant in (name,name.replace('_scope','')+'_hull')]
     state = dict(status='running', request=request, active_method=None,
                  independent_methods={},shared_incumbents=[],
                  sharing_enabled=request.get('share_incumbents',False),
@@ -127,8 +133,8 @@ def run_worker(request_path, directory):
     cancelled = lambda: (directory/'cancel').exists()
     try:
         methods = comparison_configs(request['config'], request['wide_angle'],request.get('narrow_angle',0.0),request.get('compare_hull',False),
-                                     respect_scene_settings=request.get('respect_scene_settings',False),route_mode=request.get('routes','target'))
-        state['route_modes']={name:comparison_route_mode(name,request.get('routes','target')) for name in methods}
+                                     respect_scene_settings=request.get('respect_scene_settings',False),route_mode=request.get('routes','target'),compare_wide=request.get('compare_wide',False))
+        state['route_modes']={name:comparison_route_mode(name,request.get('routes','target'),request.get('compare_wide',False)) for name in methods}
         for name, config in methods.items():
             route_mode=state['route_modes'][name]
             if cancelled():
@@ -151,7 +157,7 @@ def run_worker(request_path, directory):
                                             stochastic_iterations=request.get('stochastic_iterations',256),route_mode=route_mode)
             state['independent_methods'][name]=copy.deepcopy(state['methods'][name])
             if name.endswith('_hull') and request.get('share_incumbents',False) and not cancelled():
-                receiver=name.replace('_hull','_scope')
+                receiver='wide_target' if name=='wide_target_hull' else name.replace('_hull','_scope')
                 try:
                     event=share_hull_solution(state['methods'][receiver],state['methods'][name],cancelled)
                     state['shared_incumbents'].append(dict(receiver=receiver,donor=name,**event))

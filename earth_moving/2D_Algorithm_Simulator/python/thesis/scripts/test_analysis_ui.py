@@ -138,12 +138,12 @@ class AnalysisUITests(unittest.TestCase):
         self.assertEqual(self.editor.config['planner']['target_visibility_mode'],'dynamic')
         self.assertFalse(self.editor.analysis_outdated())
 
-    def test_spillage_is_explicitly_blocked_not_silently_overridden(self):
+    def test_spillage_is_explicitly_enabled_not_silently_overridden(self):
         self.click('analysis_page');self.click('analysis_parameters');self.click('spill')
         self.editor.future.result(timeout=10);self.editor.collect()
-        self.click('analyze')
-        self.assertIsNone(self.editor.analysis)
-        self.assertIn('Spillage is ON',self.editor.analysis_error)
+        self.click('analyze');self.pump(lambda:self.editor.analysis.done)
+        self.assertEqual(self.editor.analysis.payload['status'],'complete',self.editor.analysis.payload)
+        self.assertTrue(all(r['spillage_enabled'] for r in self.editor.analysis.payload['methods'].values()))
         self.assertTrue(self.editor.config['spillage']['enabled'])
         self.assertEqual(self.editor.page,'analysis')
 
@@ -198,6 +198,8 @@ class AnalysisUITests(unittest.TestCase):
             self.click('replay_heat')
             self.click('analysis_page')
         self.click('analysis_routes')
+        self.assertTrue(self.editor.analysis_compare_wide)
+        self.click('analysis_routes')
         self.assertTrue(self.editor.analysis_outdated())
         self.assertEqual(self.editor.analysis.request,request)
         self.editor.command('save')
@@ -251,8 +253,9 @@ class AnalysisUITests(unittest.TestCase):
         real_popen=subprocess.Popen
         def unresponsive_worker(command,**kwargs):
             return real_popen([sys.executable,'-c','import time; time.sleep(30)'],**kwargs)
+        request=self.editor.analysis_request();request['compare_wide']=True
         with patch('analysis_job.subprocess.Popen',side_effect=unresponsive_worker):
-            job=AnalysisJob(self.editor.analysis_request())
+            job=AnalysisJob(request)
         self.editor.analysis=job
         atomic_json(job.path/'progress.json',dict(status='running',methods={
             'narrow_scope':dict(status='optimal',lower_bound=10.,upper_bound=10.),
@@ -264,6 +267,7 @@ class AnalysisUITests(unittest.TestCase):
         other=job.payload['methods']['wide_scope']
         self.assertEqual(other['status'],'cancelled')
         self.assertEqual((other['lower_bound'],other['upper_bound']),(8.,12.))
+        self.assertEqual(job.payload['methods']['wide_target']['status'],'cancelled')
 
     def test_replay_controls_are_read_only_and_work_for_both_methods(self):
         self.click('analysis_page');self.click('analyze')
@@ -335,6 +339,115 @@ class AnalysisUITests(unittest.TestCase):
         self.assertAlmostEqual(self.editor.replay.result['best']['total'],independent)
         self.click('analysis_page');self.click('analysis_value_view')
         self.assertAlmostEqual(self.editor.analysis_method_results()['narrow_scope']['best']['total'],best)
+
+    def test_deployment_controls_resolution_shapes_and_round_trip(self):
+        self.click('deployment_page');self.assertEqual(self.editor.page,'deployment')
+        self.click('deployment:clear');self.editor.future.result(timeout=10);self.editor.collect()
+        self.assertEqual(self.editor.config['material'],[]);self.assertIsNone(self.editor.analysis)
+        self.click('undo');self.editor.future.result(timeout=10);self.editor.collect()
+        self.assertEqual(self.editor.config['material'],scene()['material'])
+        for field,value in [('count','20'),('seed','-7')]:
+            self.click('deployment_focus:'+field)
+            for char in value:self.editor.event(pygame.event.Event(pygame.KEYDOWN,key=ord(char),unicode=char))
+            self.editor.event(pygame.event.Event(pygame.KEYDOWN,key=pygame.K_RETURN))
+        self.click('deployment:generate');self.editor.future.result(timeout=10);self.editor.collect()
+        self.assertEqual(sum(p[2] for p in self.editor.config['material']),20)
+        generated=copy.deepcopy(self.editor.config['material'])
+        self.click('deployment:generate');self.editor.future.result(timeout=10);self.editor.collect()
+        self.assertEqual(self.editor.config['material'],generated)
+        self.editor.analysis_start=(2.5,2.5)
+        self.editor.deployment_fields['cells']='18'
+        self.click('deployment:grid');self.editor.future.result(timeout=10);self.editor.collect()
+        self.assertEqual(self.editor.config['grid_size'],18);self.assertEqual(self.editor.config['world_size'],9)
+        self.assertEqual(self.editor.analysis_start,(5.,5.));self.assertEqual(self.editor.MAP,750)
+        self.click('deployment:shape');self.editor.future.result(timeout=10);self.editor.collect()
+        self.assertEqual(self.editor.config['target']['preset'],'rectangle')
+        self.editor.save();saved=copy.deepcopy(self.editor.config)
+        self.click('deployment:clear');self.editor.future.result(timeout=10);self.editor.collect()
+        self.editor.command('load');self.editor.future.result(timeout=10);self.editor.collect()
+        for key in ['grid_size','world_size','target','material','deployment','planner','spillage']:
+            self.assertEqual(self.editor.config[key],saved[key])
+        self.assertEqual(self.editor.analysis_start,(5.,5.))
+        self.assertIsNone(self.editor.analysis)
+
+    def test_compare_wide_worker_and_all_six_replays(self):
+        config=dict(grid_size=5,target=dict(center=[3.5,3.5],radius=.65),pickup_mode='cell_intersections',
+                    material=[[0,0,2],[0,3,1]],planner=dict(target_angle_tolerance=45),spillage=dict(enabled=True))
+        self.editor.submit(config);self.editor.future.result(timeout=10);self.editor.collect()
+        self.click('analysis_page');self.editor.analysis_routes='target_highway'
+        self.click('analysis_routes');self.click('analysis_hull_compare')
+        self.assertTrue(self.editor.analysis_compare_wide);self.assertIsNone(self.editor.analysis)
+        self.click('analyze');frames=self.pump(lambda:self.editor.analysis.done,timeout=30)
+        self.assertGreater(frames,0)
+        methods=self.editor.analysis.payload['methods']
+        self.assertEqual(len(methods),6)
+        for hull in [False,True]:
+            if hull:self.click('analysis_source_view')
+            for target in [False,True]:
+                if self.editor.analysis_view_wide_target!=target:self.click('analysis_wide_view')
+                name=('wide_target_hull' if hull else 'wide_target') if target else ('wide_hull' if hull else 'wide_scope')
+                self.assertEqual(methods[name]['route_mode'],'target' if target else 'target_highway')
+                self.click('replay_method:'+name);self.click('replay_last')
+                self.assertEqual(self.editor.replay.remaining(),0)
+                self.click('analysis_page')
+            narrow='narrow_hull' if hull else 'narrow_scope'
+            self.assertTrue(methods[narrow]['spillage_enabled']);self.assertEqual(methods[narrow]['route_mode'],'target')
+            self.click('replay_method:'+narrow);self.click('replay_last')
+            self.assertEqual(self.editor.replay.remaining(),0);self.click('analysis_page')
+        self.assertTrue(all(sum(f['material'].values())==3 for f in self.editor.replay.frames))
+        self.assertFalse(self.editor.analysis.payload['sharing_enabled'])
+
+    def test_shared_pickup_and_penalty_controls_worker_replay_and_save(self):
+        self.click('analysis_page');self.click('analysis_parameters')
+        self.click('parameter_group');self.click('parameter_group')
+        self.assertEqual(self.editor.parameter_group,2)
+        self.click('pickup_rule');self.editor.future.result(timeout=10);self.editor.collect()
+        self.assertEqual(self.editor.config['pickup_mode'],'waypoints');self.assertEqual(self.editor.env.pickup_mode,'waypoints')
+        self.assertIsNone(self.editor.analysis)
+        env=self.editor.env
+        self.click('penalty:per_push:1');self.click('penalty:per_approach:1')
+        self.click('penalty_mode');self.click('penalty_mode')
+        self.assertIs(self.editor.env,env);self.assertIsNone(self.editor.future)
+        self.assertEqual(self.editor.config['action_penalties'],dict(mode='both',per_push=.25,per_approach=.25))
+        self.click('analyze');self.pump(lambda:self.editor.analysis.done)
+        job=self.editor.analysis
+        self.assertEqual(job.payload['status'],'complete',job.payload)
+        for name,r in job.payload['methods'].items():
+            self.assertEqual(r['pickup_mode'],'waypoints')
+            self.assertEqual(r['cost_measure'],'distance plus setup penalties')
+            best=r['best'];self.assertIsNotNone(best)
+            self.assertAlmostEqual(r['upper_bound'],best['total']+best['penalties'])
+            self.click('replay_method:'+name);self.click('replay_last')
+            self.assertEqual(self.editor.replay.remaining(),0)
+            self.assertAlmostEqual(self.editor.replay.frame['total_score'],r['upper_bound'])
+            self.click('analysis_page')
+        self.editor.save();saved=copy.deepcopy(self.editor.config)
+        self.click('analysis_parameters');self.click('penalty:per_push:1')
+        self.assertTrue(self.editor.analysis_outdated());self.assertIs(self.editor.analysis,job)
+        self.click('pickup_rule');self.editor.future.result(timeout=10);self.editor.collect()
+        self.assertEqual(self.editor.env.pickup_mode,'cell_intersections')
+        self.editor.command('load');self.editor.future.result(timeout=10);self.editor.collect()
+        self.assertEqual(self.editor.config['pickup_mode'],saved['pickup_mode'])
+        self.assertEqual(self.editor.config['action_penalties'],saved['action_penalties'])
+
+    def test_reused_path_control_explains_full_refresh_and_actual_reuse(self):
+        self.editor.selected=(1,1);self.editor.command('run')
+        self.editor.future.result(timeout=10);self.editor.collect()
+        self.assertEqual(self.editor.reused_paths_unavailable(),'full target refresh')
+        self.click('display_page');self.click('reused')
+        self.assertFalse(self.editor.show_reused)
+        self.assertTrue(any(k=='reused' and 'unavailable' in label for rect,k,label in self.editor.buttons))
+        c=json.loads((ui.SEMINAR/'scenarios/seminar_live_55.json').read_text())
+        c['pickup_mode']='waypoints'
+        self.editor.submit(c);self.editor.future.result(timeout=10);self.editor.collect()
+        self.editor.selected=(0,15);self.editor.command('run')
+        self.editor.future.result(timeout=10);self.editor.collect()
+        self.assertTrue(self.editor.check['passed']);self.assertTrue(self.editor.groups['U'])
+        self.assertIsNone(self.editor.reused_paths_unavailable())
+        self.click('reused');self.assertTrue(self.editor.show_reused)
+        self.click('updates');self.assertEqual(self.editor.reused_paths_unavailable(),'Updates is off')
+        self.click('reused');self.assertFalse(self.editor.show_reused)
+        self.click('updates');self.assertIsNone(self.editor.reused_paths_unavailable())
 
 
 if __name__=='__main__':unittest.main()

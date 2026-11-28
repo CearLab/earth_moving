@@ -1,5 +1,29 @@
 # Simulator changes
 
+## 2026-11-28 — deployment, matched comparisons, spillage and action costs
+
+Updates both Python and Windows editions with all November 27–28 changes.
+
+- Deployment panel: clear/manual start, exact pebble count and seed, deterministic
+  generation, fixed-map-extent cell resolution, undo/reset and seven target shapes.
+- Compare Wide independently runs narrow target-only, wide target-only and wide
+  target+highway; optional hull variants give six arms with individual replays.
+- Optional spillage in every analysis arm: shared material-transfer predictions,
+  integer-conserving deposits, new source creation, dynamic rebuilding and replay.
+- Shared pickup choice: closed-cell contact (including corners/edges) or explicit
+  path waypoints only, used by planning, execution, sequencing and replay.
+- Equivalent-distance setup fees per complete push, nonzero approach or both;
+  zero defaults. Actual travel, fee components and optimized score stay separate.
+- All sequence search modes use the same score. Bounds certify the selected
+  score; pushing-only arrival keys keep rover position when approach fees apply.
+- Reused source paths replaces Unchanged and explains disabled/full-refresh cases.
+- Updated offline and repository documentation, current source/file manifests,
+  85-test source suite, and new frozen worker/deployment/shape/spillage/fee checks.
+
+These remain abstract planning/model comparisons, not calibrated physical tests.
+Spillage uses conservative bounds; time-limited results are best found unless a
+certificate proves optimality. No normal cross-method solution sharing is added.
+
 ## 2026-11-25 — distance analysis and adaptive highways
 
 This release updates both editions from the previously published November 15

@@ -14,15 +14,19 @@ ROOT=Path(__file__).resolve().parents[2]
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--checkout',type=Path,required=True)
 parser.add_argument('--app',type=Path,required=True)
+parser.add_argument('--release-record',type=Path,help='Release verification/docs directory; defaults from BUILD_INFO date')
 args=parser.parse_args()
 repo=args.checkout.resolve();app=args.app.resolve()
 release=(repo/'earth_moving/2D_Algorithm_Simulator').resolve()
 if not (repo/'.git').exists() or not release.is_relative_to(repo):raise ValueError('Invalid publishing checkout')
-verification=ROOT/'research/release_20261125/standalone_verification.json'
+info=json.loads((app/'BUILD_INFO.json').read_text(encoding='utf-8'))
+date=info['build_date'];stamp=date.replace('-','')
+release_record=(args.release_record or ROOT/('research/release_'+stamp)).resolve()
+verification=release_record/'standalone_verification.json'
 checked=json.loads(verification.read_text(encoding='utf-8'))
 assert checked['frozen_self_test_passed'] and checked['analysis_worker_and_replay_passed']
-info=json.loads((app/'BUILD_INFO.json').read_text(encoding='utf-8'))
-assert info['build_date']=='2026-11-25'
+assert checked['release_date']==date
+if date>='2026-11-28':assert checked.get('latest_features_passed')
 for relative,digest in info['source_sha256'].items():
     assert hashlib.sha256((ROOT/relative).read_bytes()).hexdigest()==digest,relative
 
@@ -32,13 +36,14 @@ if exe.exists():shutil.rmtree(exe)
 shutil.copytree(app,exe,ignore=shutil.ignore_patterns('Logs','Saved Scenarios','__pycache__','*.pyc'))
 python=release/'python';python.mkdir(parents=True,exist_ok=True)
 scripts=['interactive_scenario','seminar_scenario','simulator_paths','standalone_entry','simulator_smoke',
-         'analysis_job','sequence_analysis','sequence_replay','sequence_material','source_hull',
+         'analysis_job','sequence_analysis','sequence_replay','sequence_material','sequence_cost','source_hull','scene_geometry',
          'build_standalone_windows','write_simulator_guides','compare_search_modes','report_search_comparison',
          'search_comparison_records','repeat_search_caps','audit_source_containment',
          'test_analysis_ui','test_sequence_analysis','test_highway_analysis','test_highway_length_limit',
-         'test_stochastic_analysis','test_anytime_analysis','test_cell_contact','test_sequence_replay']
+         'test_stochastic_analysis','test_anytime_analysis','test_cell_contact','test_sequence_replay','test_deployment_spillage','test_action_costs']
 paths=['thesis/scripts/'+name+'.py' for name in scripts]
 paths+=['Hybrid Orchestrator/'+name+'.py' for name in ['env','search','cell','spillage_model','pickup_geometry',
+        'target_zones','scenario_configs','pebble_profiles',
         'test_material_transfer','test_heatmap_self_contribution','test_selective_recalculation']]
 paths.append('thesis/scripts/prepare_simulator_release.py')
 for relative in paths:
@@ -67,16 +72,17 @@ if errorlevel 1 pause
 (python/'thesis/seminar/Open interactive editor.cmd').write_text('@echo off\npushd "%~dp0..\\.."\ncall "Start simulator.cmd" %*\npopd\n',encoding='utf-8')
 (python/'thesis/seminar/Start seminar demo.cmd').write_text('@echo off\npushd "%~dp0..\\.."\ncall "Start simulator.cmd" "%~dp0scenarios\\seminar_live_55.json"\npopd\n',encoding='utf-8')
 
-docs=ROOT/'research/release_20261125/docs'
+docs=release_record/'docs'
+assert (docs/'README.md').is_file() and (docs/'docs/VERIFICATION.md').is_file()
 for source in docs.rglob('*'):
     if source.is_file():
         target=release/source.relative_to(docs);target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(source,target)
-maintenance=python/'research/release_20261125';maintenance.mkdir(parents=True,exist_ok=True)
+maintenance=python/('research/release_'+stamp);maintenance.mkdir(parents=True,exist_ok=True)
 shutil.copytree(docs,maintenance/'docs',dirs_exist_ok=True)
 shutil.copy2(verification,maintenance/'standalone_verification.json')
-shutil.copy2(ROOT/'research/release_20261125/verify_standalone.py',maintenance/'verify_standalone.py')
+shutil.copy2(release_record/'verify_standalone.py',maintenance/'verify_standalone.py')
 (release/'validation').mkdir(exist_ok=True)
-shutil.copy2(verification,release/'validation/standalone_20261125.json')
+shutil.copy2(verification,release/('validation/standalone_'+stamp+'.json'))
 
 def manifest(folder,name):
     records=[]
@@ -84,7 +90,7 @@ def manifest(folder,name):
         if not path.is_file() or path.name==name or any(part in ('__pycache__','interactive_saved','Logs','Saved Scenarios','.venv') for part in path.relative_to(folder).parts):continue
         records.append(dict(path=path.relative_to(folder).as_posix(),bytes=path.stat().st_size,
                             sha256=hashlib.sha256(path.read_bytes()).hexdigest()))
-    (folder/name).write_text(json.dumps(dict(date='2026-11-25',files=records),indent=2),encoding='utf-8')
+    (folder/name).write_text(json.dumps(dict(date=date,files=records),indent=2),encoding='utf-8')
 manifest(python,'SOURCE_MANIFEST.json');manifest(exe,'FILE_MANIFEST.json')
 for path in release.rglob('*'):
     if path.is_file() and path.stat().st_size>=100*1024*1024:raise ValueError('File exceeds GitHub regular-file limit: '+str(path.relative_to(release)))

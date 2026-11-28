@@ -1,66 +1,70 @@
-# Parameter guide
+# Controls and shared parameters
 
-Scene → Parameters and Analyze → Parameters (shared) edit the same scene values.
-Analyze captures a separate snapshot only when started. Changing settings does
-not alter a running replay/result; start a new analysis to evaluate them.
+Scene Parameters and Analyze's Parameters (shared) edit the same configuration.
+Analyze captures it only when explicitly started. Reports/replays remain tied to
+their snapshots; edits mark them outdated rather than changing their meaning.
 
-| Control | Meaning in analysis |
+## Deployment
+
+| Control | Behavior |
 |---|---|
-| Target angle | Wide's fixed target half-angle. Narrow has its own 0–5 degree comparison angle. |
-| Staging/highway angle | Wide's fixed cone toward its selected highway anchor; unused by narrow. |
-| Scope: fixed/dynamic | Wide uses fixed angles or distance-dependent angles. Narrow stays fixed and target-only. |
-| Dynamic min/max angle | Bounds on Wide's distance-dependent cones. |
-| Visibility range factor | Limits target successor visibility relative to distance to the target. |
-| Target path length factor | Limits charged target-route length relative to distance to the target boundary. |
-| Highway path length factor | Limits full connector length relative to straight source-to-selected-anchor distance. Default **1.25**. |
-| Own-path heat weight | Controls how much a source contributes to its own heat. |
-| Alignment exponent | Suppresses/spreads contributions that do not align with the flow direction. |
-| Heat radial gate | Target-relative angular filter on heat contributions. |
-| Anchor min heat ratio | Minimum heat relative to maximum for an anchor candidate. |
-| High-heat threshold | Sources already above this heat fraction are skipped for highway transfers. |
-| Heat weight | Trades anchor heat against proximity; distance weight is its complement. |
-| Spillage coefficient / minimum spill | Editor spill-preview settings; unsupported by sequence analysis. |
+| Clear all piles | Removes all material for manual Add pile editing. Undo restores the preceding scene. |
+| Pebbles / Seed / Generate | Exact total pebble count; deterministic uniform sampling among non-target cells with replacement. Piles may merge. |
+| Cells per side / Apply | 5–100 cells; retains physical map extent and 750-pixel display. Positions snap and merge, preserving total and source/delivered membership. |
+| Target | Cycles Circle, Rectangle, Ellipse, Semicircle, Thin L, Concave L and Amorphous at equal area. |
+| Smaller/Larger / Move target | Changes target size or position; the target must fit and contain a grid-cell center. |
+| Reset original scene | Restores the scene opened at startup. |
 
-Heat/highway settings affect Wide only when **Wide + Hwy** is enabled. Settings
-inactive in the selected mode have an asterisk. Spillage ON blocks Analyze
-with an explanation instead of silently disabling it.
+Cell edge is map side / cells per side. Distances remain in map units after
+resolution changes; snapping can still alter results. The implied shovel width
+also changes with cell size under the current cell/shovel relationship.
 
-## Highway limit examples
+## Pickup / action costs
 
-For a selected anchor 10 grid units straight from the source:
+Switch to the third parameter group, **Pickup / action costs**.
 
-| Factor | Maximum connector length |
-|---|---:|
-| 1 | 10 |
-| **1.25 (default)** | **12.5** |
-| 1.5 | 15 |
-| Unlimited | No connector-length cap |
+| Control | Behavior |
+|---|---|
+| Pickup: any cell contact | Default; whole-pile pickup on fractional, edge or corner intersection of a pushing segment and occupied cell square. |
+| Pickup: path waypoints only | Only explicit cells in the selected path are collected. Passing through an unlisted cell does not collect it. |
+| Charge | Pushing actions, nonzero approaches, or both. |
+| Per pushing action | One fee per complete target or highway push, including the first. Default zero. |
+| Per nonzero approach | One fee for empty travel to a source beyond 1e-9 map units. Default zero. |
 
-This is a detour limit for the complete connector, not a speed multiplier or a
-limit on the combined feeder-plus-final-delivery plan. If no connector reaches
-the selected anchor within the limit, that action is unavailable. The separate
-anchor-selection distance gate still applies.
+Fees change in 0.25-map-unit increments; inactive values have an asterisk. Fees
+affect sequencing only and do not rebuild the scene. Pickup changes rebuild paths.
+Neither starts analysis automatically. Save/load and Undo preserve these settings.
 
-Minus below factor 1 selects Unlimited; plus from Unlimited selects 1. Existing
-explicit saved choices, including Unlimited, are preserved. New scene configs
-without a value use 1.25. Old serialized planner states retain their legacy
-interpretation so already-cached routes are not relabelled with another cap.
+## Visibility, heat and spillage
 
-Target search's final edge is charged to the target boundary for its cap, while
-the displayed push/replay distance reaches an inside-target cell center. The
-highway cap uses the full center-to-center polyline; these two cap conventions
-are intentionally distinguished.
+| Control | Meaning |
+|---|---|
+| Target angle | Wide fixed target half-angle; Narrow has a separate 0–5° comparison angle, default 3°. |
+| Staging/highway angle | Wide's fixed cone toward the chosen anchor. |
+| Fixed/dynamic scope; dynamic min/max | Wide uses fixed or distance-dependent angles; Narrow stays fixed and target-only. |
+| Visibility range factor | Limits target successors relative to target-boundary distance. |
+| Target path length factor | Caps charged target-route length relative to straight distance to the target boundary. |
+| Highway path length factor | Caps the full connector relative to straight source-to-anchor distance; default **1.25**, explicit Unlimited available. |
+| Own-path heat weight | Own contribution versus heat from other sources. |
+| Alignment exponent / heat radial gate | Directional weighting and rejection of heat contributions. |
+| Anchor min heat ratio / high-heat threshold | Anchor eligibility and whether a source needs a highway transfer candidate. |
+| Heat weight | Anchor heat versus proximity; distance weight is its complement. |
+| Spillage ON; coefficient / minimum spill | Enables the approximate loss/deposit model in scene planning and every analysis arm. |
 
-## Analysis controls
+Highway/heat settings apply to the highway-enabled wide arm. Narrow never gains
+highway actions. A highway factor of 1.25 allows a 12.5-unit connector to an anchor
+10 units away; 1 permits no detour. Minus below 1 selects Unlimited, plus from
+Unlimited selects 1. Saved custom values remain intact. The connector must reach
+its chosen anchor. Target-cap boundary distance differs from the center-reaching
+polyline used for displayed analysis distance.
 
-- **Wide + Hwy / Target only:** chooses Wide's available action types. Narrow is
-  always target-only. The choice is saved as `analysis_settings.routes`.
-- **Hull comparison:** adds hull-only variants for both methods; use the result
-  selector to switch between ALL and HULL-ONLY cards.
-- **Initial rover / Set on map:** sets the start for the first empty approach.
-- **Objective:** total travel or pushing only. Both components remain reported.
-- **Limit:** elapsed-time budget for each variant, not for the entire comparison.
-- **Search / Seed:** chooses the search policy and random seed. Search safeguards
-  can also stop work and are labelled in the result.
-- **Save report:** preserves the request, actual per-method `route_mode`, bounds,
-  full best sequence and replay heat data. Narrow's mode is always `target`.
+## Analyze and Display
+
+- **Route mode:** Wide + Hwy, Compare Wide, or Target only; actual modes are saved per arm.
+- **Hull comparison:** matched hull-only variants, with Sources and Wide result selectors.
+- **Initial rover:** position for the first empty approach.
+- **Objective:** total distance/score or pushing distance/score; actual components remain reported.
+- **Limit / Search / Seed:** per-method budget, Hybrid/Annealing/Bound and random seed.
+- **Save report / Replay:** snapshot, provenance, bounds, sequences, deposits and heat replay data.
+- **Updates:** affected-cell highlights; turning it on resets reuse highlighting off.
+- **Reused source paths:** green U outlines for skipped source-path calculations. Disabled with a reason after full refresh, before an action, with Updates off or when nothing was reused. It does not mean unchanged counts.

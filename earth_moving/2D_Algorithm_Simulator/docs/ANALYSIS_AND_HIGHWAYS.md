@@ -1,107 +1,113 @@
-# How the analysis works
+# Analysis, highways and action costs
 
-## The two comparisons
+## Comparison arms
 
-| Selection | Narrow / Tom-like | Wide / proposed method |
-|---|---|---|
-| Target only | Target routes only | Target routes only |
-| Wide + Hwy | Target routes only | Target and highway routes |
+| Selection | Independent arms |
+|---|---|
+| Target only | Narrow target-only; Wide target-only |
+| Wide + Hwy | Narrow target-only; Wide target + highways |
+| Compare Wide | Narrow target-only; Wide target-only; Wide target + highways |
 
-Narrow uses its separate fixed half-angle (3 degrees by default). Wide follows
-the scene's target and highway visibility settings. Narrow can collect other
-piles on a target-delivery path; it never deposits an intermediate staging pile.
-It is a Tom-like comparison, not a claim to reproduce every research detail.
+Hull comparison adds a matched hull-only variant of every selected arm. Each arm
+receives its own time budget; normal comparisons do not share solutions. Narrow
+uses a fixed half-angle (default 3°, adjustable 0–5°) and never stages on a highway.
+Wide follows the shared scene visibility settings. This is a Tom-like comparison,
+not a claim to reproduce every detail of Tom's research implementation.
 
-Hull comparison adds a variant of each method that can start pushes only from
-pile centers on the boundary of the current piles and full target polygon.
-Collinear hull-edge sources count. Interior piles can still be picked up along
-a permitted route. The hull changes after deliveries and highway transfers.
+Hull-only starts must lie on the boundary of the convex hull of current pile
+centers and the full target polygon, including collinear edge sources. Interior
+piles can still be collected along a permitted route. Eligibility is recomputed
+after material moves.
 
-## Target and highway actions
+## Actions and changing material
 
-A target action pushes along the existing planner-selected route to an
-inside-target cell center. A highway action pushes to a cell chosen by the
-heatmap's heat/proximity anchor score, respecting highway visibility and length
-limits. A hot destination is a candidate, not an artificial reduction in distance.
+Target actions end at an inside-target cell center. Highway actions end at an
+anchor selected by the planner's heat/proximity score, within visibility and
+length constraints. A hot cell is a candidate, not an artificial travel discount.
+The highway path-length factor defaults to 1.25 and is independent of the target cap.
 
-For example, the rover may move A onto H, move B onto H, then push their combined
-pile from H to the target. This can avoid repeating a shared delivery leg, but
-all feeder pushes and empty approaches must be included before claiming a saving.
-The search may also deliver directly whenever that gives a better complete plan.
+With spillage off, contacted material moves to the endpoint and merges with any
+pile there. Material inside the target is preserved and cannot be picked up again.
+With spillage on, the shared predictor supplies per-cell deposits and new delivery
+counts. Staged or spilled material remains in the state and may be collected later.
+The rover ends at the selected waypoint endpoint in either case. Empty approaches
+make no pickups. A complete sequence leaves no pebbles outside the target.
 
-Under cell-contact pickup, any push segment touching the closed source-cell
-square collects the whole pile, even at an edge/corner. The endpoint receives
-all collected material, merging with any existing non-target pile there. Material
-already in the target is preserved and never collected again. Merely moving a
-pile onto a highway is not delivery. A sequence finishes only when nothing
-remains outside the target. Repositioning makes no pickups.
+Every unseen distribution gets fresh target routes. Highway-enabled arms also
+rebuild flow/velocity, heat and highway connectors; target-only arms skip those.
+Identical full distributions reuse their cached maps. Rover position affects
+sequence costs, but not material-dependent route construction.
 
-## Dynamic updates
+Any-cell-contact mode collects the whole pile when a polyline segment touches its
+closed square, even only at a corner/edge. Waypoint-only mode collects only cells
+explicitly included in the path. Neither mode adds a shovel-width buffer. Extra
+pickups do not themselves increase distance; the selected path length is unchanged.
 
-After each push:
+## Distances, setup fees and scores
 
-1. Update material counts and the rover's actual endpoint.
-2. Generate target routes for the new material distribution.
-3. Recompute flow/velocity and the heatmap.
-4. Generate highway connectors from that heatmap.
-5. Choose the next action from the resulting routes and source rule.
+Distances are full waypoint polylines between cell centers, scaled by physical
+cell edge. Repositioning is straight empty travel from the previous endpoint to
+the next source, including the initial approach; there is no final parking trip.
 
-The hypothetical branches in Analyze follow these same updates. Highway mode
-tracks occupied cells and counts, including delivered material; a remaining-pile
-bitmask alone cannot represent relocation or merging. An identical material
-distribution can reuse its cached routes/heat even at a different rover position.
-Rover position still affects total-travel costs. Target-only analysis skips the
-global heat/highway calculation.
+```
+Travel        = target pushing + highway pushing + empty repositioning
+Total score   = Travel + enabled setup fees
+Pushing score = target pushing + highway pushing + enabled setup fees
+```
 
-No arbitrary staging locations are optimized here: highway destinations come
-from the existing planner. Spillage is omitted. The material counts and chosen
-routes are an abstract 2D model rather than calibrated particle/soil physics.
+An enabled push fee applies once per complete target/highway action, including
+the first action, even if already at its source. It is not charged per waypoint
+or bend. An enabled approach fee applies only when empty travel exceeds 1e-9 map
+units. Charge can select pushes, approaches or both, with independent amounts.
+Both amounts default to zero. Enabled approach fees remain in pushing-only scores
+even though empty distance is omitted from that objective.
 
-## Distances and result fields
+Fees are equivalent-distance setup overhead, not extra physical travel or measured
+turn angles. They can favor fewer actions despite longer actual travel. Cards,
+saved steps and replay keep travel and fee components separate. Reports retain
+`total`, `pushing`, `repositioning`, `penalties`, `total_score` and `pushing_score`.
+With fees active, bounds and gaps are labelled as score bounds/gaps.
 
-One grid unit is one cell edge. Pushing uses the full waypoint polyline between
-cell centers; empty travel is the straight distance from the previous endpoint
-to the next source center. There is no final parking trip.
+## Bounds, budgets and limitations
 
-`Total = target-route pushing + highway-route pushing + empty repositioning`
+Upper is the chosen objective score of a complete legal sequence. Lower is an
+optimistic certificate for that method's achievable score. The displayed relative
+gap is `(Upper - Lower) / Upper`, describing unresolved uncertainty rather than
+actual error from the unknown optimum. Interrupted searches retain safe bounds.
 
-The pushing objective excludes repositioning from its optimization score but
-still reports it. Upper is the objective cost of a complete legal sequence.
-Lower is an optimistic bound on that method's achievable objective. The normal
-relative certificate gap is `(Upper - Lower) / Upper`; it describes remaining
-uncertainty, not measured error from the unknown optimum.
+Without spillage, total-travel relaxation uses an MST over rover/pile regions and
+a virtual target. Target-only pushing uses a farthest-region relaxation. Repeated
+whole-cell highway deposits invalidate that latter relaxation, so highway
+cell-contact pushing starts from one mandatory physical grid step.
 
-For total travel, the geometric bound uses an MST over the rover, current pile
-regions and a relaxed virtual target. With intermediate whole-cell deposits,
-the old farthest-pile pushing bound is not assumed valid. Highway-enabled
-cell-contact pushing uses a conservative one-grid-step root bound when material
-remains; a final nonzero push is necessary. Bound search may tighten it.
+Spillage uses the conservative one-grid-step root floor for either distance
+objective. Every non-goal relaxation adds one mandatory enabled push fee; all
+other future fees, including approach fees, are optimistically omitted. Exact
+frontier expansion can tighten these bounds. Arrival keys preserve rover position
+for pushing-only scores too when approach fees are enabled.
 
-Objects collected can include an existing anchor pile. Objects transferred
-exclude that already-present merged amount; objects delivered are zero for an
-outside endpoint. Reports retain action types, pickup cells and distances.
+Hybrid combines independent randomized legal sequence repair/annealing with bound
+search. Annealing may accept worse temporary sequences and restart; Bound focuses
+on certified frontier expansion. Exact search can be exponential; more time does
+not guarantee a better feasible sequence. Optimal labels require a certificate,
+not merely reaching a time limit. Upper bounds require full delivery, not an
+unfinished staging plan.
 
-## Search, budgets and replay
+Spillage retains the approximate sampled-curvature estimator. Pickup events on
+the selected polyline map to spline sample progress; the spline supplies curvature
+and deposits, while charged distance remains the waypoint polyline. Deterministic
+integer rounding preserves material, and out-of-arena deposits clamp to edge cells.
+There is no capacity enforcement or arc-length normalization; fallback curvature
+is artificial. Spillage certificate gaps can be especially weak. See F2 for details.
 
-Hybrid spends part of its budget repairing complete sequences with annealing,
-then explores a proof frontier. Annealing concentrates on complete-sequence
-improvement; Bound explores the proof frontier and completes some prefixes.
-These optimize the sequence of planner-generated actions, not arbitrary paths.
-Each comparison variant gets its own selected budget. Seeds and all settings
-are recorded. Finite-budget results can differ between seeds and repeated runs.
+## Replay and responsiveness
 
-Longer time can find improvements or tighten the lower bound, but can also show
-a plateau. A smaller source set can return a shorter best-found route under a
-time limit, although restricting an otherwise identical graph cannot improve
-its exact optimum. Default comparisons keep searches independent.
+Analyze runs only on request in a separate process. Cancel requests a clean stop;
+an unresponsive owned worker can be stopped while retaining its last safe data.
+Editing or changing shared parameters marks older snapshots outdated.
 
-Replay is a fixed snapshot. Next advances the empty approach, then the push.
-The initial/approach frames use pre-push heat; completed pushes use updated heat.
-Heat snapshots are compressed display data tagged to their material states;
-playback does not run the planner. Blue dashed lines show empty travel, orange
-lines target pushes, and purple/H markers highway connectors/anchors. Pile badges
-remain visible under the rover. Refresh loads a newer incumbent if one exists.
-
-Editing or changing route modes marks an old result outdated and does not launch
-another analysis. Cancel requests a cooperative stop, then stops only the owned
-worker if necessary, preserving safe progress and completed sequences.
+Replay is read-only and does not call the planner. Next shows empty approach,
+then push. Approach fees accrue in the approach phase; push fees in the push phase.
+Purple H marks highway anchors; purple S borders mark non-endpoint spill deposits.
+Saved heatmaps correspond to each actual material distribution. Replay stays fixed
+while analysis continues; Refresh loads a newer best sequence.

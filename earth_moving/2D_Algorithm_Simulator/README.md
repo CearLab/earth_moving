@@ -1,66 +1,79 @@
 # 2D Algorithm Simulator
 
-Updated **25 November 2026**. Interactive 2D material-moving planner with editable
-scenes, target/highway path previews, offline sequence analysis and map replay.
+Updated **28 November 2026**. Explore the 2D planner interactively, compare delivery
+and highway/staging sequences, and replay every selected action on the map.
 
 | Edition | Start here |
 |---|---|
-| [Windows executable](exe/) | Download/clone the **complete** `exe` folder and run `2D Algorithm Simulator.exe`. Python is not required. Keep `_internal`, `data` and licenses beside the executable. |
-| [Python source](python/) | Follow [Python setup](python/README.md), then run `Start simulator.cmd`. |
+| [Windows executable](exe/) | Download the **complete** `exe` folder and run `2D Algorithm Simulator.exe`. No Python installation is required. Keep `_internal`, `data` and licenses beside it. |
+| [Python source](python/) | Follow [Python setup](python/README.md), then double-click `Start simulator.cmd`. |
 
-Both editions contain the current analysis features and open the prepared
-25-by-25, 55-object scene. Downloading the `.exe` file by itself is insufficient.
-For a browser download, use the repository's Code → Download ZIP on the
-`nir_planning` branch, extract it, and open this folder inside `earth_moving`.
+Both editions include the latest features and open the prepared 55-pebble scene.
+For a browser download, use **Code → Download ZIP** on the `nir_planning` branch,
+extract it, then open `earth_moving/2D_Algorithm_Simulator`. Downloading only the
+`.exe` file is insufficient.
 
-## What changed
+## What is new
 
-- **Analyze** runs only when requested, in a separate process, with progress,
-  cancellation, distance bounds, search modes and deterministic seed controls.
-- **Wide + Hwy** lets your wide-scope method choose target deliveries or adaptive
-  highway transfers. **Target only** disables its highway transfers.
-- The **narrow Tom-like comparison always uses target paths only**: default
-  half-angle 3 degrees, configurable from 0 to 5; no highway staging.
-- Highway transfers move and merge piles. Target paths, heatmaps and connectors
-  are refreshed after each push. Hull-only source selection is optional for both
-  methods and follows the current piles.
-- Results separate target pushing, highway pushing and empty repositioning.
-  Replay shows approaches, pushes, changing piles/heatmaps and highway anchors.
-- Scene and Analyze parameter panels share their values. The independent
-  **Highway path length factor defaults to 1.25**; Unlimited is still available.
-- Any push segment touching a source cell, including an edge or corner, collects
-  that whole pile under the current cell-contact model.
+- **Deployment:** clear every pile for manual placement, generate a new deployment
+  with a chosen pebble count and seed, and change grid resolution while keeping
+  physical map extent and display size fixed. Counts are preserved when remapping.
+- **Seven target shapes:** circle, rectangle, ellipse, semicircle, thin L,
+  concave L and amorphous. Move and resize them in the editor.
+- **Matched wide-method comparison:** Compare Wide independently runs narrow
+  target-only, wide target-only, and wide target + highways. Optional hull source
+  selection adds matched variants of all three, giving six results and replays.
+  The narrow Tom-like baseline always uses target routes without highway staging.
+- **Optional spillage in analysis:** predictions, execution and replay share
+  integer-conserving deposits; changed material can create sources for later
+  actions. Highway-enabled branches rebuild target paths, flow, heat and connectors.
+- **Action setup penalties:** charge each complete push, each nonzero empty
+  approach, or both. Fees default to zero and can discourage many tiny highway
+  moves. Results separate actual travel, setup fees and the optimized score.
+- **Selectable pickup:** any segment/cell contact, including corner and edge
+  touches, or explicit path waypoints only. The shared setting affects the editor,
+  analysis, replay and corresponding bounds.
+- **Clearer update highlights:** Reused source paths replaces Unchanged and
+  explains why reuse is unavailable after a full refresh or with Updates off.
 
-See the [change log](CHANGELOG.md), [analysis explanation](docs/ANALYSIS_AND_HIGHWAYS.md),
-[parameter guide](docs/PARAMETERS.md) and [verification notes](docs/VERIFICATION.md).
-F1/F2 in the app open the offline quick and mathematical guides.
+Existing features remain: manual Analyze with background worker, progress and
+cancellation, Hybrid/Annealing/Bound search, seeds, lower/upper bounds and gaps,
+shared parameters, target/highway/empty-distance breakdowns, map replay and the
+independent highway path-length factor (default **1.25**).
 
-## First analysis
+See the [change log](CHANGELOG.md), [analysis guide](docs/ANALYSIS_AND_HIGHWAYS.md),
+[controls and parameter guide](docs/PARAMETERS.md), and
+[verification notes](docs/VERIFICATION.md). F1/F2 open the offline user and math guides.
 
-1. Edit piles/target and parameters, then wait for the scene rebuild to finish.
-2. Open **Analyze**. Set the rover start, objective, budget, search mode and seed.
-3. Choose **Wide + Hwy** or **Target only**. Narrow remains target-only in either
-   case. Enable **Hull comparison** if desired.
-4. Press **Analyze**. Read each method's bounds and complete best-found sequence.
-5. Press **Replay** to inspect the sequence. Use the ALL/HULL-ONLY results switch
-   to see the matching source restriction when hull comparison is enabled.
+## Try a comparison
 
-Edits never launch analysis automatically. Existing results are labelled outdated
-after scene/settings changes. Spillage remains unsupported in sequence analysis;
-Analyze asks you to turn it off rather than silently overriding it. Spillage
-previews in the editor use an approximate model.
+1. Open **Deployment >** to clear/regenerate piles, change resolution or select a
+   target shape. Return to Scene controls for manual Add/Erase/Move operations.
+2. Under **Parameters >**, switch to **Pickup / action costs** to choose pickup and
+   setup fees. Other groups contain visibility, highway-length, heat and spillage settings.
+3. Open **Analyze >**, set the initial rover position, objective, per-method budget,
+   search policy and seed. Choose **Compare Wide** for target-only versus highway comparison.
+4. Optionally enable **Hull comparison**, then press **Analyze**. Editing never
+   starts analysis automatically; changing settings marks previous results outdated.
+5. Use the Sources and Wide selectors to see each result, then **Replay** its
+   approach/push phases, material changes, fees and state-matched heatmaps.
 
-## Reproduction
+With fees enabled, Lower/Upper and gaps refer to **score**, not extra physical
+distance. Travel is reported separately. With fees zero, scores reduce to the
+chosen distance objective. Distances use physical map units; changing cell
+resolution preserves map extent but can change discretization and pickup behavior.
 
-`exe/BUILD_INFO.json` identifies bundled runtime versions and source hashes.
-`exe/FILE_MANIFEST.json` and `python/SOURCE_MANIFEST.json` list release file hashes.
-Python analysis reports also record source provenance; for frozen reports use
-BUILD_INFO alongside the saved request/results when file-based provenance is null.
-The executable passed relocated, development-environment-isolated checks on the
-development Windows machine; a separate clean PC/VM was not tested.
+## Verification and scope
 
-Distances are in grid units. Time-limited sequences are not proven optima, and
-the optimizer searches planner-selected routes rather than every physically
-possible trajectory. Heat is a planning score, not mass, time or a calibrated
-physical quantity. No capacity or heading constraint is enforced in this analysis.
-The editor's rebuild/verification timing is not a selective-update benchmark.
+The release verification records identify checks performed on the staged Python
+edition and the relocated Windows bundle, including the real six-method worker,
+spillage replay, deployment, all seven shapes, pickup controls and setup fees.
+`exe/BUILD_INFO.json`, `exe/FILE_MANIFEST.json` and `python/SOURCE_MANIFEST.json`
+identify the bundled sources and files.
+
+Time-limited results are best found, not automatically proven optima. Bounds
+certify the selected planner-action model; a large gap is uncertainty, not measured
+error. Spillage is an approximate, uncalibrated model without a capacity limit.
+Setup penalties approximate decision/turning overhead rather than calculating
+turning angles. Neither heat nor these settings establish physical validation or
+general algorithm superiority. No separate clean Windows PC/VM was tested.

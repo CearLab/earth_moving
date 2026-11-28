@@ -1,0 +1,7 @@
+exe/Logs/
+exe/Saved Scenarios/
+python/.venv/
+python/**/__pycache__/
+python/**/*.pyc
+python/thesis/seminar/interactive_saved/
+python/self_test_output/

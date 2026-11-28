@@ -10,6 +10,8 @@ from shapely.geometry import Point
 from seminar_scenario import build,material,compare,xy
 from analysis_job import AnalysisJob,fingerprint
 from sequence_replay import SequenceReplay
+from scene_geometry import target_polygon,cell_size,deploy,regrid,set_shape,move_target,resize_target,SHAPES,LABELS
+from sequence_cost import penalty_settings,enabled_fees,objective_value,MODES
 
 def output_folder():
     global OUT
@@ -124,6 +126,10 @@ class Editor:
         self.paths='selected';self.vectors=False;self.show_updates=True;self.scope_lines=True
         self.running=True;self.status='Calculating scene...';self.last_saved=None
         self.parameter_group=0
+        self.pending_start=None;self.deployment_focus=None
+        deployment=config.get('deployment',{})
+        self.deployment_fields=dict(count=str(deployment.get('pebbles',sum(n for x,y,n in config['material']))),
+                                    seed=str(deployment.get('seed',31)),cells=str(config['grid_size']))
         self.check=None;self.log='';self.buttons=[]
         settings=config.get('analysis_settings',{})
         self.analysis=None;self.analysis_error='';self.analysis_saved=False
@@ -138,16 +144,18 @@ class Editor:
         self.analysis_search_mode=settings.get('search_mode','hybrid')
         self.analysis_seed=settings.get('random_seed',0)
         self.analysis_routes=settings.get('routes','target_highway')
+        self.analysis_compare_wide=settings.get('compare_wide',False);self.analysis_view_wide_target=False
         self.replay_heat=True
         if config.get('presentation_preset')=='visibility':
             self.command('visibility_only');self.scope_lines=False;self.page='display'
             self.selected=tuple(config['action_source'])
         self.submit(config,remember=False)
 
-    def submit(self,c,action=False,remember=True):
+    def submit(self,c,action=False,remember=True,start_position=None):
         if self.future:return
         c=copy.deepcopy(c);c.setdefault('pickup_mode','cell_intersections')
         self.pending=(copy.deepcopy(self.config),remember)
+        self.pending_start=start_position
         self.status='Calculating... editing is paused.'
         self.future=self.pool.submit(calculate,copy.deepcopy(c),self.env if action else None,self.selected,self.kind)
 
@@ -156,9 +164,13 @@ class Editor:
             try:
                 c,e,g,msg,check,log=self.future.result()
                 if self.pending[1]:self.history.append(self.pending[0])
+                old_size=self.config['grid_size']
+                if self.pending_start is not None:self.analysis_start=tuple(self.pending_start)
+                elif c['grid_size']!=old_size:self.analysis_start=tuple(v*c['grid_size']/old_size for v in self.analysis_start)
                 self.config,self.env,self.groups,self.status,self.check,self.log=c,e,g,msg,check,log
+                self.deployment_fields['cells']=str(c['grid_size'])
             except Exception as ex:self.status=str(ex)
-            self.future=None;self.pending=None
+            self.future=None;self.pending=None;self.pending_start=None
         if self.analysis:self.analysis.poll()
         if self.page=='replay' and self.replay and self.replay_playing and pygame.time.get_ticks()>=self.replay_next_tick:
             self.replay.move(1);self.replay_next_tick=pygame.time.get_ticks()+900
@@ -191,7 +203,16 @@ class Editor:
                     wide_angle=self.analysis_angle,narrow_angle=self.analysis_narrow_angle,
                     compare_hull=self.analysis_compare_hull,max_expansions=10000,
                     search_mode=self.analysis_search_mode,random_seed=self.analysis_seed,
-                    stochastic_iterations=100000,share_incumbents=False,respect_scene_settings=True,routes=self.analysis_routes)
+                    stochastic_iterations=100000,share_incumbents=False,respect_scene_settings=True,routes=self.analysis_routes,
+                    compare_wide=self.analysis_compare_wide)
+
+    def reused_paths_unavailable(self):
+        if self.env and self.env.pickup_mode=='cell_intersections':return 'full target refresh'
+        if self.check and not self.check['passed']:return 'full rebuild after verification'
+        if not self.check:return 'run an action first'
+        if not self.show_updates:return 'Updates is off'
+        if not self.groups.get('U'):return 'no source paths were reused'
+        return None
 
     def analysis_outdated(self):
         return bool(self.analysis and (self.future or self.analysis.identity!=fingerprint(self.analysis_request())))
@@ -199,8 +220,6 @@ class Editor:
     def start_analysis(self):
         if self.future:
             self.analysis_error='Wait for the scene calculation to finish.';return
-        if self.config.get('spillage',{}).get('enabled',False):
-            self.analysis_error='Spillage is ON. Turn it off in Parameters; sequence analysis does not support it yet.';return
         if self.analysis and not self.analysis.done:return
         try:
             if self.analysis:self.analysis.close()
@@ -244,7 +263,8 @@ class Editor:
         c['analysis_settings']=dict(start=self.analysis_start,objective=self.analysis_objective,
                                    seconds=self.analysis_seconds,wide_angle=self.analysis_angle,narrow_angle=self.analysis_narrow_angle,
                                    compare_hull=self.analysis_compare_hull,
-                                   search_mode=self.analysis_search_mode,random_seed=self.analysis_seed,routes=self.analysis_routes)
+                                   search_mode=self.analysis_search_mode,random_seed=self.analysis_seed,routes=self.analysis_routes,
+                                   compare_wide=self.analysis_compare_wide)
         self.last_saved=output_folder()/f'scene_{stamp}.json';self.last_saved.write_text(json.dumps(c,indent=2))
         pygame.image.save(self.screen,str(self.last_saved.with_suffix('.png')))
         self.last_saved.with_suffix('.log.txt').write_text(self.log,encoding='utf8')
@@ -275,7 +295,9 @@ class Editor:
         if key=='analysis_page':
             self.replay_playing=False;self.page='scene' if self.page=='analysis' else 'analysis';return
         if key=='analysis_parameters':self.page='analysis_settings';return
-        if key=='parameter_group':self.parameter_group=1-self.parameter_group;return
+        if key=='deployment_page':self.page='scene' if self.page=='deployment' else 'deployment';self.deployment_focus=None;return
+        if key.startswith('deployment_focus:'):self.deployment_focus=key.split(':')[1];self.deployment_replace=True;return
+        if key=='parameter_group':self.parameter_group=(self.parameter_group+1)%3;return
         if key=='analyze':self.page='analysis';self.start_analysis();return
         if key=='cancel_analysis':
             if self.analysis:self.analysis.cancel()
@@ -296,6 +318,7 @@ class Editor:
             self.analysis_narrow_angle=max(0,min(5,self.analysis_narrow_angle+(-1 if key.endswith('down') else 1)));return
         if key=='analysis_hull_compare':self.analysis_compare_hull=not self.analysis_compare_hull;return
         if key=='analysis_source_view':self.analysis_view_hull=not self.analysis_view_hull;return
+        if key=='analysis_wide_view':self.analysis_view_wide_target=not self.analysis_view_wide_target;return
         if key=='analysis_value_view':self.analysis_independent_view=not self.analysis_independent_view;return
         if key=='analysis_search_mode':
             modes=['hybrid','annealing','bound']
@@ -303,10 +326,49 @@ class Editor:
             return
         if key=='analysis_seed':self.analysis_seed+=1;return
         if key=='analysis_routes':
-            self.analysis_routes='target' if self.analysis_routes=='target_highway' else 'target_highway';return
+            if self.analysis_compare_wide:self.analysis_compare_wide=False;self.analysis_routes='target'
+            elif self.analysis_routes=='target':self.analysis_routes='target_highway'
+            else:self.analysis_compare_wide=True
+            return
         if key=='analysis_start':self.mode='analysis_start';return
         if self.page=='replay':return  # Read-only snapshot: no Enter pushes, edits or scene saves.
         if self.future:return
+        if key=='pickup_rule':
+            c=copy.deepcopy(self.config)
+            c['pickup_mode']='waypoints' if c.get('pickup_mode','cell_intersections')=='cell_intersections' else 'cell_intersections'
+            self.show_reused=False;self.submit(c);return
+        if key=='penalty_mode' or key.startswith('penalty:'):
+            c=copy.deepcopy(self.config);settings=penalty_settings(c)
+            if key=='penalty_mode':settings['mode']=MODES[(MODES.index(settings['mode'])+1)%len(MODES)]
+            else:
+                _,field,direction=key.split(':')
+                settings[field]=round(max(0.,settings[field]+int(direction)*.25),5)
+            c['action_penalties']=settings
+            self.history.append(copy.deepcopy(self.config));self.config=c
+            self.status='Setup penalty updated. Press Analyze to recalculate sequences.'
+            return  # Setup fees affect sequencing only; no scene rebuild needed.
+        if key.startswith('deployment:'):
+            try:
+                action=key.split(':')[1]
+                if action in ['count_down','count_up','seed_down','seed_up','cells_down','cells_up']:
+                    field=action.split('_')[0];field='count' if field=='count' else field
+                    step=5 if field in ('count','cells') else 1
+                    value=int(self.deployment_fields[field])+(-step if action.endswith('down') else step)
+                    self.deployment_fields[field]=str(max(5 if field=='cells' else 0,value));return
+                c=copy.deepcopy(self.config)
+                if action=='clear':c['material']=[];self.selected=None
+                elif action=='generate':c=deploy(c,int(self.deployment_fields['count']),int(self.deployment_fields['seed']));self.selected=None
+                elif action=='grid':
+                    n=int(self.deployment_fields['cells']);start=tuple(v*n/c['grid_size'] for v in self.analysis_start)
+                    self.selected=None;self.submit(regrid(c,n),start_position=start);return
+                elif action=='shape':
+                    shape=c['target'].get('preset',c['target'].get('shape','circle'))
+                    c=set_shape(c,SHAPES[(SHAPES.index(shape)+1)%len(SHAPES)] if shape in SHAPES else 'circle')
+                elif action in ['smaller','larger']:c=resize_target(c,1/1.1 if action=='smaller' else 1.1)
+                elif action=='reset':c=copy.deepcopy(self.initial)
+                self.submit(c)
+            except (ValueError,TypeError) as ex:self.status=str(ex)
+            return
         if key=='page':self.page='settings' if self.page=='scene' else 'scene';return
         if key=='display_page':self.page='display' if self.page=='scene' else 'scene';return
         if key=='scope_lines':self.scope_lines=not self.scope_lines;return
@@ -324,7 +386,9 @@ class Editor:
         if key=='visibility_only':
             self.heat=False;self.paths='off';self.vectors=False;self.show_updates=False
             self.scope=True;self.scope_all=False;self.kind='target';return
-        if key=='reused':self.show_reused=not self.show_reused;return
+        if key=='reused':
+            self.show_reused=not self.show_reused if self.reused_paths_unavailable() is None else False
+            return
         if key=='spill':
             c=copy.deepcopy(self.config);s=c.setdefault('spillage',{});s['enabled']=not s.get('enabled',False)
             self.submit(c);return
@@ -359,7 +423,6 @@ class Editor:
             if saved:
                 c=json.loads(saved[-1].read_text())
                 settings=c.get('analysis_settings',{})
-                self.analysis_start=tuple(settings.get('start',self.analysis_start))
                 self.analysis_objective=settings.get('objective',self.analysis_objective)
                 self.analysis_seconds=settings.get('seconds',self.analysis_seconds)
                 self.analysis_narrow_angle=settings.get('narrow_angle',3.0)
@@ -367,12 +430,25 @@ class Editor:
                 self.analysis_search_mode=settings.get('search_mode','hybrid')
                 self.analysis_seed=settings.get('random_seed',0)
                 self.analysis_routes=settings.get('routes','target_highway')
-                self.submit(c)
+                self.analysis_compare_wide=settings.get('compare_wide',False)
+                d=c.get('deployment',{});self.deployment_fields.update(count=str(d.get('pebbles',sum(n for x,y,n in c['material']))),seed=str(d.get('seed',31)))
+                self.submit(c,start_position=tuple(settings.get('start',self.analysis_start)))
             else:self.status='No saved scene yet.'
 
     def event(self,event):
         if event.type==pygame.QUIT:self.running=False;return
         if event.type==pygame.KEYDOWN:
+            if self.page=='deployment' and self.deployment_focus:
+                field=self.deployment_focus
+                if event.key in [pygame.K_RETURN,pygame.K_ESCAPE]:self.deployment_focus=None;return
+                if event.key==pygame.K_BACKSPACE:
+                    self.deployment_fields[field]='' if self.deployment_replace else self.deployment_fields[field][:-1]
+                    self.deployment_replace=False;return
+                text=getattr(event,'unicode','')
+                if text.isdigit() or (text=='-' and field=='seed' and (self.deployment_replace or not self.deployment_fields[field])):
+                    if self.deployment_replace:self.deployment_fields[field]='';self.deployment_replace=False
+                    self.deployment_fields[field]=(self.deployment_fields[field]+text)[-9:]
+                return
             if event.key==pygame.K_ESCAPE:self.running=False
             if event.key in [pygame.K_F1,pygame.K_F2]:
                 guide='SIMULATOR_QUICK_GUIDE.html' if event.key==pygame.K_F1 else 'SIMULATOR_ALGORITHM_GUIDE.html'
@@ -410,17 +486,14 @@ class Editor:
             if kind=='pile' and p!=origin:
                 self.selected=p;self.submit(moved(self.config,origin,p))
             elif kind=='target':
-                c=copy.deepcopy(self.config);n=c['grid_size'];r=c['target']['radius']
-                center=[max(r,min(n-r,v*n/self.MAP)) for v in event.pos]
-                c['target']['center']=center;self.submit(c)
+                try:self.submit(move_target(self.config,[v*self.config['grid_size']/self.MAP for v in event.pos]))
+                except ValueError as ex:self.status=str(ex)
         elif event.type==pygame.MOUSEWHEEL:
             p=self.cell_at(pygame.mouse.get_pos())
             if p is None:return
             if self.mode=='target':
-                c=copy.deepcopy(self.config);n=c['grid_size']
-                c['target']['radius']=max(.75,min(n/2-1,c['target']['radius']+event.y*.25))
-                r=c['target']['radius'];c['target']['center']=[max(r,min(n-r,v)) for v in c['target']['center']]
-                self.submit(c)
+                try:self.submit(resize_target(self.config,1.1**event.y))
+                except ValueError as ex:self.status=str(ex)
             else:self.edit_count(p,event.y)
 
     def text(self,words,x,y,color=(220,229,239),small=False):
@@ -435,6 +508,38 @@ class Editor:
             else:line=candidate
         self.text(line,self.MAP+16,y,color);return y+27
 
+    def draw_target(self,config,size,color):
+        polygon=target_polygon(config)
+        for ring in [polygon.exterior,*polygon.interiors]:
+            points=[(round(x*size),round(y*size)) for x,y in ring.coords]
+            if len(points)>2:pygame.draw.lines(self.screen,color,True,points,3)
+
+    def draw_deployment(self):
+        x=self.MAP+16
+        def button(key,label,left,top,width=175):
+            rect=pygame.Rect(left,top,width,32);pygame.draw.rect(self.screen,(51,65,85),rect,border_radius=5)
+            self.text(label,left+7,top+6,small=True);self.buttons.append((rect,key,label))
+        button('deployment_page','< Scene controls',x,75);button('undo','Undo deployment',x+183,75)
+        button('deployment:clear','Clear all piles',x,115);button('deployment:reset','Reset original scene',x+183,115)
+        for field,label,y in [('count','Pebbles',165),('seed','Seed',205),('cells','Cells per side',285)]:
+            self.text(label,x,y+6,small=True)
+            rect=pygame.Rect(x+144,y,126,32)
+            pygame.draw.rect(self.screen,(44,111,133) if self.deployment_focus==field else (34,46,63),rect,border_radius=4)
+            self.text(self.deployment_fields[field] or '_',rect.x+8,y+6,small=True)
+            self.buttons.append((rect,'deployment_focus:'+field,label))
+            button('deployment:'+field+'_down','-',x+280,y,34);button('deployment:'+field+'_up','+',x+324,y,34)
+        button('deployment:generate','Generate new deployment',x,245,358)
+        button('deployment:grid','Apply cell resolution (fixed map extent)',x,325,358)
+        self.text(f"Map side: {self.config.get('world_size',self.config['grid_size']):g} | Cell edge: {cell_size(self.config):.3f} map units",x,367,small=True)
+        shape=self.config['target'].get('preset',self.config['target'].get('shape','circle'))
+        button('deployment:shape','Target: '+LABELS.get(shape,shape)+' (next shape)',x,395,358)
+        button('deployment:smaller','Smaller target',x,435);button('deployment:larger','Larger target',x+183,435)
+        self.text(f"Current: {sum(n for a,b,n in self.config['material'])} pebbles in {len(self.config['material'])} cells",x,478,small=True)
+        y=self.wrap('Generate uses count and seed. Clear empties every pile; Undo restores the previous scene.',505)
+        y=self.wrap('Cell resolution keeps map extent fixed. Piles snap and merge; total count is preserved.',y)
+        self.wrap('Shapes start at equal area. Move target and the mouse wheel work with every shape.',y)
+        self.text(self.status if len(self.status)<=52 else self.status[:49]+'...',x,724,(130,240,190),small=True)
+
     def draw_analysis(self):
         x=self.MAP+16
         active=bool(self.analysis and not self.analysis.done)
@@ -446,10 +551,12 @@ class Editor:
         button('analyze','Analyze' if not active else 'Analysis running...',x+183,75)
         button('cancel_analysis','Cancel',x,115,114)
         button('save_analysis','Report saved' if self.analysis_saved else 'Save report',x+122,115,114)
-        button('analysis_routes','Wide + Hwy' if self.analysis_routes=='target_highway' else 'Target only',x+244,115,114)
+        button('analysis_routes','Compare Wide' if self.analysis_compare_wide else 'Wide + Hwy' if self.analysis_routes=='target_highway' else 'Target only',x+244,115,114)
         self.text(f'Initial rover: {self.analysis_start}',x,160,small=True)
         button('analysis_start','Set on map',x+252,153,106)
-        button('analysis_objective','Minimize: '+('total travel' if self.analysis_objective=='total' else 'pushing'),x,195)
+        fees_active=any(enabled_fees(self.config))
+        objective_label=('total score' if self.analysis_objective=='total' else 'push score') if fees_active else ('total travel' if self.analysis_objective=='total' else 'pushing')
+        button('analysis_objective','Minimize: '+objective_label,x,195)
         button('analysis_budget',f'Limit: {self.analysis_seconds:g}s / method',x+183,195)
         mode=self.config.get('planner',{}).get('target_visibility_mode','fixed')
         wide_label=f'Wide: scene angle {self.analysis_angle:g} deg' if mode=='fixed' else 'Wide: scene dynamic visibility'
@@ -480,12 +587,18 @@ class Editor:
                 'cancelled':'Cancelled','error':'Analysis error','waiting':'Waiting','running':'Running'}
         display_request=self.analysis.request if self.analysis else self.analysis_request()
         include_hull=display_request.get('compare_hull',False)
+        compare_wide=display_request.get('compare_wide',False)
         entries=[('narrow_scope','Narrow scope'),('wide_scope','Wide scope')]
+        if include_hull and self.analysis_view_hull:entries=[('narrow_hull','Narrow + hull'),('wide_hull','Wide + hull')]
+        if compare_wide:
+            wide='wide_target' if self.analysis_view_wide_target else 'wide_scope'
+            if include_hull and self.analysis_view_hull:wide='wide_target_hull' if self.analysis_view_wide_target else 'wide_hull'
+            entries[1]=(wide,'Wide target only' if self.analysis_view_wide_target else 'Wide + highways')
+            button('analysis_wide_view','Wide: '+('target only' if self.analysis_view_wide_target else 'target + Hwy'),x+183 if include_hull else x,389,175 if include_hull else 358)
         if include_hull:
-            button('analysis_source_view','Results: '+('HULL-ONLY sources' if self.analysis_view_hull else 'ALL sources')+' (switch)',x,389,358)
-            if self.analysis_view_hull:entries=[('narrow_hull','Narrow + hull'),('wide_hull','Wide + hull')]
+            button('analysis_source_view',('Sources: '+('HULL' if self.analysis_view_hull else 'ALL')) if compare_wide else 'Results: '+('HULL-ONLY sources' if self.analysis_view_hull else 'ALL sources')+' (switch)',x,389,175 if compare_wide else 358)
         for i,(name,title) in enumerate(entries):
-            y=(435 if include_hull else 395)+i*145
+            y=(435 if include_hull or compare_wide else 395)+i*145
             pygame.draw.rect(self.screen,(34,46,63),(x-4,y-5,366,139),border_radius=6)
             value=methods.get(name,{})
             # Titles/metrics must describe the saved request, even after settings change.
@@ -506,32 +619,36 @@ class Editor:
                 status=labels.get(value.get('status'),'Best known')+' | Hull solution shared'
             self.text(status,x+4,y+22,small=True)
             fmt=lambda v:'--' if v is None else f'{v:.2f}'
-            self.text(f"Lower: {fmt(value.get('lower_bound'))}    Upper: {fmt(value.get('upper_bound'))}",x+4,y+41,small=True)
+            scored=any(enabled_fees(value.get('config',display_request['config'])))
+            self.text(f"{'Score ' if scored else ''}Lower: {fmt(value.get('lower_bound'))}    Upper: {fmt(value.get('upper_bound'))}",x+4,y+41,small=True)
             best=value.get('best')
             if best:
                 multi=sum(s.get('piles_collected',0)>1 for s in best['steps'])
                 if value.get('route_mode')=='target_highway':
                     self.text(f"Target: {best['target_pushing']:.2f}  Hwy: {best['highway_pushing']:.2f}  Empty: {best['repositioning']:.2f}",x+4,y+60,small=True)
-                    self.text(f"Total: {best['total']:.2f} | Pushes: {len(best['steps'])} (Hwy: {best['highway_actions']})",x+4,y+79,small=True)
+                    self.text(f"Travel: {best['total']:.2f} | Pushes: {len(best['steps'])} (Hwy: {best['highway_actions']})",x+4,y+79,small=True)
                 else:
                     self.text(f"Target only: {best['pushing']:.2f}  Empty: {best['repositioning']:.2f}",x+4,y+60,small=True)
-                    self.text(f"Total: {best['total']:.2f} | Pushes: {len(best['steps'])} | Multi: {multi}",x+4,y+79,small=True)
+                    self.text(f"Travel: {best['total']:.2f} | Pushes: {len(best['steps'])} | Multi: {multi}",x+4,y+79,small=True)
             else:self.text('No complete sequence found yet.',x+4,y+72,small=True)
             elapsed=value.get('elapsed_seconds',0)
             if value.get('status')=='running' and self.analysis:
                 elapsed=max(elapsed,time.monotonic()-self.analysis.payload.get('method_started_monotonic',time.monotonic()))
-            self.text(f"{elapsed:.1f}s | Samples: {value.get('stochastic_completions',0)} | Uphill: {value.get('worse_moves_accepted',0)} | States: {value.get('expanded_states',0)}",x+4,y+98,small=True)
+            if scored and best:
+                score=objective_value(best,value.get('objective',display_request['objective']))
+                self.text(f"Fees: {best.get('penalties',0):.2f} | Score: {score:.2f} | {elapsed:.1f}s",x+4,y+98,small=True)
+            else:self.text(f"{elapsed:.1f}s | Samples: {value.get('stochastic_completions',0)} | Uphill: {value.get('worse_moves_accepted',0)} | States: {value.get('expanded_states',0)}",x+4,y+98,small=True)
             lower=value.get('lower_bound');upper=value.get('upper_bound')
             if lower is not None and upper is not None:
                 gap=max(0.,upper-lower);relative=100*gap/abs(upper) if upper else 0.
-                self.text(f'Bound gap: {relative:.1f}% | Distance gap <= {gap:.2f}',x+4,y+116,small=True)
+                self.text(f"Bound gap: {relative:.1f}% | {'Score' if scored else 'Distance'} gap <= {gap:.2f}",x+4,y+116,small=True)
             else:self.text('Gap: unavailable until bounds exist',x+4,y+116,small=True)
             if value.get('status')=='running':
                 # Moving pulse, NOT a percentage of an unknown search space.
                 phase=pygame.time.get_ticks()/250
                 pygame.draw.circle(self.screen,(100,225,200),(x+265,y+10),4+int(2*(1+math.sin(phase))))
         request=self.analysis.request if self.analysis else self.analysis_request()
-        if not include_hull:self.text('Narrow: target only | Wide: '+('target + highways' if display_request.get('routes')=='target_highway' else 'target only'),x,687,small=True)
+        if not include_hull and not compare_wide:self.text('Narrow: target only | Wide: '+('target + highways' if display_request.get('routes')=='target_highway' else 'target only'),x,687,small=True)
         if self.analysis and self.analysis.payload.get('sharing_enabled'):
             button('analysis_value_view','Legacy sharing view (switch)',x,715,358)
         else:
@@ -548,18 +665,34 @@ class Editor:
         button('analyze' if analysis_context else 'scope','Analyze' if analysis_context else 'Show scope',x+183,75)
         button('spill','Spillage: '+('ON' if self.config.get('spillage',{}).get('enabled') else 'off'),x,115)
         button('dynamic','Scope: '+self.config.get('planner',{}).get('target_visibility_mode','fixed'),x+183,115)
-        button('parameter_group',('Paths / visibility' if self.parameter_group==0 else 'Heat / spillage')+' (switch)',x,155,358)
+        button('parameter_group',['Paths / visibility','Heat / spillage','Pickup / action costs'][self.parameter_group]+' (switch)',x,155,358)
         self.text('Shared scene settings; edits update both pages.',x,201,small=True)
+        if self.parameter_group==2:
+            pickup=self.config.get('pickup_mode','cell_intersections')=='cell_intersections'
+            button('pickup_rule','Pickup: '+('any cell contact' if pickup else 'path waypoints only'),x,232,358)
+            self.text('Setup penalties (equivalent map distance)',x,282,small=True)
+            settings=penalty_settings(self.config)
+            label={'push':'pushing actions','approach':'nonzero approaches','both':'pushes + approaches'}[settings['mode']]
+            button('penalty_mode','Charge: '+label,x,308,358)
+            for field,label,y in [('per_push','Per pushing action',356),('per_approach','Per nonzero approach',398)]:
+                active=settings['mode'] in (('push','both') if field=='per_push' else ('approach','both'))
+                self.text(f"{label}: {settings[field]:g}"+(' *' if not active else ''),x,y+6,small=True)
+                button('penalty:'+field+':-1','-',x+280,y,34)
+                button('penalty:'+field+':1','+',x+324,y,34)
+            y=self.wrap('Zero fees keep pure distance. A complete target or highway path is one push, including the first. * Inactive in this mode.',450)
+            y=self.wrap('Approach fees need nonzero empty travel. Score adds setup fees to the chosen distance objective; travel stays separate.',y)
+            self.wrap('Pickup changes rebuild paths. Fees affect sequencing only. Press Analyze after edits; analysis never starts automatically.',y,(255,205,120))
+            return
         names=list(self.PARAMETERS)
         paths=set(names[:7])
         names=[n for n in names if (n in paths)==(self.parameter_group==0)]
         inactive={'highway_angle_tolerance','highway_max_path_length_factor','own_path_heat_weight',
                   'heat_alignment_power','heat_radial_gate_angle_deg','highway_min_heat_ratio',
-                  'highway_threshold_ratio','highway_heat_weight','factor','threshold'}
+                  'highway_threshold_ratio','highway_heat_weight'}
         planner=self.config.get('planner',{})
         both=self.analysis_routes=='target_highway'
         if both:
-            inactive={'factor','threshold'}
+            inactive=set()
             if planner.get('highway_visibility_mode','fixed')=='dynamic':inactive.add('highway_angle_tolerance')
         if planner.get('target_visibility_mode','fixed')=='dynamic':
             inactive.add('target_angle_tolerance')
@@ -582,7 +715,8 @@ class Editor:
         y=max(y+12,525)
         if analysis_context:
             y=self.wrap('Narrow uses target paths only. Scene scopes, heat and highways apply to Wide.',y)
-            y=self.wrap('* Inactive in this mode. Wide updates heat after each push; spillage is unsupported.' if both else
+            y=self.wrap('* Inactive in this mode. Spillage ON uses predicted deposits and full material updates.' if self.config.get('spillage',{}).get('enabled') else
+                        '* Inactive in this mode. Wide updates heat after each push.' if both else
                         '* Inactive for target-only analysis. Select Routes: both to include heat and highway transfers.',y,(255,205,120))
         else:y=self.wrap('Target and highway length factors are independent. Heat and distance weights sum to 1.',y)
         if self.parameter_group==0:self.wrap('Highway limit: minus below 1 selects Unlimited; plus from Unlimited selects 1.',y)
@@ -607,8 +741,7 @@ class Editor:
         for i in range(n+1):
             pygame.draw.line(self.screen,(205,212,220),(round(i*size),0),(round(i*size),self.MAP))
             pygame.draw.line(self.screen,(205,212,220),(0,round(i*size)),(self.MAP,round(i*size)))
-        target=config['target']
-        pygame.draw.circle(self.screen,(225,65,65),tuple(round(v*size) for v in target['center']),round(target['radius']*size),3)
+        self.draw_target(config,size,(225,65,65))
         hull_only=replay.result.get('source_rule','all')=='hull'
         if hull_only:
             hull,eligible=replay.hull()
@@ -644,6 +777,10 @@ class Editor:
             if i==current:
                 for cx,cy in step.get('collected_cells',[]):
                     pygame.draw.rect(self.screen,(230,155,20),(round(cx*size+1),round(cy*size+1),round(size-2),round(size-2)),2)
+        if replay.result.get('spillage_enabled'):
+            for cx,cy in frame.get('spill_cells',()):
+                pygame.draw.rect(self.screen,(190,80,230),(round(cx*size+3),round(cy*size+3),round(size-6),round(size-6)),3)
+                self.text('S',round(cx*size+5),round(cy*size+5),(160,55,200),small=True)
         for (cx,cy),count in frame['material'].items():
             center=(round((cx+.5)*size),round((cy+.5)*size))
             pygame.draw.circle(self.screen,(45,185,90),center,max(6,int(min(size*.32,8+count*2))))
@@ -665,6 +802,7 @@ class Editor:
         if (replay.method.startswith('wide') and replay.request.get('respect_scene_settings') and
                 replay.result.get('config',replay.request['config']).get('planner',{}).get('target_visibility_mode')=='dynamic'):
             method='Wide + hull (dynamic)' if replay.method=='wide_hull' else 'Wide scope (dynamic)'
+        if replay.method.startswith('wide_target'):method='Wide target only'+(' + hull' if replay.method.endswith('_hull') else '')
         self.text(method+(' | Optimal' if replay.result.get('status')=='optimal' else ' | Best found'),x,42,small=True)
         self.buttons=[]
         def button(key,label,left,top,width=175):
@@ -690,8 +828,26 @@ class Editor:
         if frame['step'] is not None:
             step=replay.steps[frame['step']]
             phase=f"Push {frame['step']+1}/{len(replay.steps)}: "+('approach to source' if frame['phase']=='approach' else
-                  'material delivered' if step.get('delivers',True) else 'material staged on highway')
+                  f"delivered {step['objects_delivered']} objects" if step.get('delivers',True) else 'material staged on highway')
+            if step.get('spilled_objects',0):phase+=f" | spill: {step['spilled_objects']}"
         y=self.wrap(phase,y,(130,240,190))
+        if any(enabled_fees(replay.result.get('config',replay.request['config']))):
+            best=replay.result['best'];objective=replay.result.get('objective',replay.request.get('objective','total'))
+            if current is not None:
+                step=replay.steps[current]
+                self.text(f"Source {tuple(step['source_cell'])} | {step.get('action_type','target').title()} | {step.get('objects_collected',step['objects_delivered'])} objects",x,y,small=True);y+=26
+                self.text(f"This path: {step['pushing']:.2f} | Approach: {step['repositioning']:.2f}",x,y,small=True);y+=26
+                self.text(f"Setup: push {step.get('push_penalty',0):.2f} + approach {step.get('approach_penalty',0):.2f}",x,y,small=True);y+=30
+            self.text('CUMULATIVE (completed phases)',x,y,small=True);y+=25
+            self.text(f"Target {frame['target_pushing']:.2f} | Hwy {frame['highway_pushing']:.2f} | Empty {frame['repositioning']:.2f}",x,y,small=True);y+=25
+            self.text(f"Travel: {frame['pushing']+frame['repositioning']:.2f} | Remaining: {replay.remaining()} objects",x,y,small=True);y+=25
+            self.text(f"Fees: push {frame['push_penalties']:.2f} + approach {frame['approach_penalties']:.2f}",x,y,small=True);y+=25
+            self.text(f"{'Total' if objective=='total' else 'Pushing'} score: {objective_value(frame,objective):.2f}",x,y,(130,240,190),small=True);y+=30
+            y=self.wrap(f"Complete: {best['total']:.2f} travel; {best.get('penalties',0):.2f} fees. {'Total' if objective=='total' else 'Pushing'} score: {objective_value(best,objective):.2f}.",y)
+            y=self.wrap('Blue dashed: empty travel. Orange: target push. Purple/H: highway connector/anchor.',y,(255,205,120))
+            if replay.result.get('spillage_enabled'):y=self.wrap('Purple S cells: non-endpoint deposits.',y,(200,150,230))
+            self.wrap('Next shows approach, then push. Refresh loads the latest best sequence; the editor scene stays unchanged.',y)
+            return
         self.text(f'Frame {replay.index+1}/{len(replay.frames)}',x,y,small=True);y+=27
         if current is not None:
             step=replay.steps[current]
@@ -704,6 +860,7 @@ class Editor:
         best=replay.result['best']
         y=self.wrap(f"Complete sequence: {best['total']:.2f} total ({len(replay.steps)} pushes).",y)
         y=self.wrap('Blue dashed: empty travel. Orange: target push. Purple/H: highway connector/anchor.',y,(255,205,120))
+        if replay.result.get('spillage_enabled'):y=self.wrap('Purple S cells: deposits away from the endpoint in this push.',y,(200,150,230))
         y=self.wrap('Next advances approach, then push. Piles change only after the push.',y)
         self.wrap('Chosen for the full sequence cost, not necessarily the cheapest next push. Replay stays fixed while analysis continues; Refresh loads its latest best.',y, (160,195,220))
 
@@ -721,8 +878,7 @@ class Editor:
                     v=(c.heat_map-low)/(high-low) if high>low else 0
                     pygame.draw.rect(self.screen,(int(255*v),0,int(255*(1-v))),rect)
                 pygame.draw.rect(self.screen,(135,145,160),rect,1)
-            target=self.config['target'];center=tuple(round(v*size) for v in target['center'])
-            pygame.draw.circle(self.screen,(255,55,55),center,round(target['radius']*size),3)
+            self.draw_target(self.config,size,(255,55,55))
             if self.paths=='all':
                 for source in self.env.cells_with_objects:
                     points=[((v.x+.5)*size,(v.y+.5)*size) for v in getattr(source,'best_path_'+self.kind,[]) or []]
@@ -789,23 +945,36 @@ class Editor:
             pygame.draw.circle(self.screen,(20,40,60),pos,12)
             pygame.draw.circle(self.screen,(120,255,230),pos,12,2)
             self.text('R',pos[0]-5,pos[1]-11,(120,255,230),small=True)
-        x=self.MAP+16;self.text('2D ALGORITHM SIMULATOR',x,12)
+        x=self.MAP+16
+        header='2D ALGORITHM SIMULATOR'
+        if self.page=='analysis':
+            config=self.analysis.request['config'] if self.analysis else self.config
+            header='ANALYZE | Spillage: '+('ON' if config.get('spillage',{}).get('enabled',False) else 'off')
+        self.text(header,x,12)
         self.text('F1: User guide | F2: Algorithm and math',x,40,small=True)
         self.buttons=[]
         if self.page=='analysis':
             self.draw_analysis();pygame.display.flip();return
+        if self.page=='deployment':self.draw_deployment();pygame.display.flip();return
         if self.page in ['settings','analysis_settings']:
             self.draw_parameters(self.page=='analysis_settings');pygame.display.flip();return
-        options=[('piles','Move piles'),('target','Move target'),('add','Add pile'),('erase','Erase pile'),('target_path','Target path [T]'),('highway_path','Staging path [H]'),('run','Run action [Enter]'),('undo','Undo [U]'),('save','Save scene [S]'),('load','Load latest [L]'),('display_page','Display >'),('page','Parameters >'),('analysis_page','Analyze >'),('spill','Spillage: '+('ON' if self.config.get('spillage',{}).get('enabled') else 'off'))]
+        options=[('piles','Move piles'),('target','Move target'),('add','Add pile'),('erase','Erase pile'),('target_path','Target path [T]'),('highway_path','Staging path [H]'),('run','Run action [Enter]'),('undo','Undo [U]'),('save','Save scene [S]'),('load','Load latest [L]'),('display_page','Display >'),('page','Parameters >'),('analysis_page','Analyze >'),('deployment_page','Deployment >')]
         if self.page=='display':
-            options=[('display_page','< Scene controls'),('visibility_only','Visibility only'),('heat','Heat: '+('ON' if self.heat else 'off')),('paths','Paths: '+self.paths),('vectors','Vectors: '+('ON' if self.vectors else 'off')),('scope','Scope: '+('all' if self.scope_all else 'selected' if self.scope else 'off')),('scope_lines','Scope lines: '+('ON' if self.scope_lines else 'off')),('updates','Updates: '+('ON' if self.show_updates else 'off')),('reused','Unchanged: '+('ON' if self.show_reused else 'off')),('reset','Reset scene')]
+            options=[('display_page','< Scene controls'),('visibility_only','Visibility only'),('heat','Heat: '+('ON' if self.heat else 'off')),('paths','Paths: '+self.paths),('vectors','Vectors: '+('ON' if self.vectors else 'off')),('scope','Scope: '+('all' if self.scope_all else 'selected' if self.scope else 'off')),('scope_lines','Scope lines: '+('ON' if self.scope_lines else 'off')),('updates','Updates: '+('ON' if self.show_updates else 'off')),('reset','Reset scene')]
         for i,(key,label) in enumerate(options):
             rect=pygame.Rect(x+(i%2)*183,75+(i//2)*42,175,34)
             active=key==self.mode or key==self.kind+'_path'
             pygame.draw.rect(self.screen,(44,111,133) if active else (51,65,85),rect,border_radius=5)
             self.text(label,rect.x+8,rect.y+5);self.buttons.append((rect,key,label))
         if self.page=='display':
-            y=self.wrap('Display controls hide or reveal layers; they do not recalculate the planner.',310)
+            reason=self.reused_paths_unavailable()
+            rect=pygame.Rect(x,285,358,34)
+            pygame.draw.rect(self.screen,(34,46,63) if reason else (51,65,85),rect,border_radius=5)
+            label='Reused source paths: '+('unavailable' if reason else 'ON' if self.show_reused else 'off')
+            self.text(label,x+8,291,(135,150,165) if reason else (210,220,230),small=True)
+            self.buttons.append((rect,'reused',label))
+            y=self.wrap('Unavailable: '+reason+'.' if reason else 'Green U outlines mark sources whose target paths were reused without recalculation.',332,(255,205,120))
+            y=self.wrap('Display controls hide or reveal layers; they do not recalculate the planner.',y)
             y=self.wrap('Scope lines connects the selected source to its visible successors. Turn it OFF to keep just the cone and successor circles.',y)
             y=self.wrap('Visibility only is the starting view for the live demo. Then reveal paths, vectors and heat in order.',y)
             y=self.wrap('In Move piles mode, click an empty cell to clear the selected preview. Global layers such as all paths remain controlled here.',y)
@@ -816,12 +985,12 @@ class Editor:
             y=self.wrap(f'Objects: {sum(v[2] for v in material(self.env))} | Grid: {n} x {n} | Selected: {self.selected}',y)
             y=self.wrap(f'Preview: {self.kind}. Heat scale: {low:.2f} to {high:.2f} (auto per state).',y)
         legend='E emptied (pink) | D changed (cyan) | R dependent (yellow) | S spill (purple). Reused cells hidden by default.'
-        if self.env and self.env.pickup_mode=='cell_intersections' and not self.env.use_spillage_model:
+        if self.env and self.env.pickup_mode=='cell_intersections':
             legend='E emptied | D changed | R refreshed. Orange outlines: cells collected by the previewed push.'
         if self.check and not self.check['passed']:
             legend='Selective attempt: E emptied | D changed | R searched | S spill. Display uses FULL rebuild.'
         y=self.wrap(legend,y,(255,220,120))
-        description=('Cell-touch actions: FULL target refresh + verification.' if self.env and self.env.pickup_mode=='cell_intersections' and not self.env.use_spillage_model else 'Actions: selective attempt + FULL verification. Heat and connectors refresh globally.')
+        description=('Cell-touch actions: FULL target refresh + verification.' if self.env and self.env.pickup_mode=='cell_intersections' else 'Actions: selective attempt + FULL verification. Heat and connectors refresh globally.')
         y=self.wrap(description,y)
         self.wrap(self.status,y,(255,164,120) if 'mismatch' in self.status.lower() else (130,240,190))
         pygame.display.flip()
