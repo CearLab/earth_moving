@@ -35,10 +35,11 @@ class PushEnvironmentGym(gym.Env):
                  grid_size=20,
                  action_prune=True,
                  k=2.0,
-                 gamma=0.8):
+                 gamma=0.8,
+                 enable_angled_shovel=False):
         """Initialize with same parameters as your original PushEnvironment."""
         super().__init__()
-        
+
         # Create your original environment - NO CHANGES to logic
         self.push_env = PushEnvironment(
             boundary_points=boundary_points,
@@ -55,13 +56,17 @@ class PushEnvironmentGym(gym.Env):
             grid_size=grid_size,
             action_prune=action_prune,
             k=k,
-            gamma=gamma
+            gamma=gamma,
+            # Per-action angled shovel (stochastic mode only). When on, PushEnvironment
+            # expands the space to (delta_s, theta, shovel) -- see enable_angled_shovel.
+            enable_angled_shovel=enable_angled_shovel
         )
 
         self.initial_state = self.push_env.initial_state
-        # Define Gymnasium action space (discrete actions)
-        # Always use the fallback calculation to ensure we have a proper Discrete space
-        num_actions = len(delta_s_options) * len(theta_options)
+        # Define Gymnasium action space (discrete actions). Derive the count from the
+        # env's own action_space so it stays correct whether or not the angled-shovel
+        # expansion is active (len(delta_s)*len(theta) undercounts it by n_shovel).
+        num_actions = len(self.push_env.action_space)
 
         self.action_space = spaces.Discrete(num_actions)
         
