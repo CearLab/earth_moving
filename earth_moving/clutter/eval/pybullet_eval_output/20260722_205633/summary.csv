@@ -1,0 +1,4 @@
+planner,success,coverage,num_pushes,path_length,episode_return,plan_time_s,gif
+AZ-det,1.0,0.9873,3,44.2246,0.909,20.2,sim_AZ-det.gif
+AZ-stoch,1.0,1.0,3,51.9774,0.9901,14.75,sim_AZ-stoch.gif
+Vanilla,1.0,1.0,2,33.9842,1.2891,15.73,sim_Vanilla.gif

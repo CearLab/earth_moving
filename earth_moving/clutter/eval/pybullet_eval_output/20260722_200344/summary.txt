@@ -1,0 +1,6 @@
+regime=stochastic grid_size=10 reward_k=4.0
+
+Planner       Success  Coverage  Pushes   Length   Return   PlanS
+AZ-det              0     0.588       3    41.45    0.225    29.0
+AZ-stoch            0     0.885       3    25.14    0.447    29.7
+Vanilla             1     1.000       3    32.38    1.325    36.7

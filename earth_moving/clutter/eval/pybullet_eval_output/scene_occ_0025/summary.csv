@@ -1,0 +1,2 @@
+planner,success,coverage,num_pushes,path_length,episode_return,plan_time_s,gif
+Vanilla,1.0,1.0,2,33.5518,1.2985,0.89,sim_Vanilla.gif
