@@ -1,0 +1,424 @@
+
+Checkpoint:       data_az/push_planning_v1_alphazero_sFalse_ns400_upc10_rk4.0_ew0.01_lr0001_vw15_rn01_100grid_1rect_gs10_mp3_prune_absact_obsfix_rewfix_ptree_spmod_qnorm_seed0/ckpt/ckpt_best.pth.tar
+Simulations/step: 400  (matched for both planners)
+Fixed eval runs:  10 per grid
+Distribution:     1_rect_occupancy_grids_test_gs10  (100 grids × 1 run each)
+Note: episode_return uses the env's own get_terminal_reward for both planners.
+Run config:       data_az/push_planning_v1_alphazero_sFalse_ns400_upc10_rk4.0_ew0.01_lr0001_vw15_rn01_100grid_1rect_gs10_mp3_prune_absact_obsfix_rewfix_ptree_spmod_qnorm_seed0/total_config.py  (from ckpt dir — arch + env params match ckpt)
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+[ptree_az MCTS] min-max Q-normalization: ENABLED
+
+────────────────────────────────────────────────────────────────────────────────
+  FIXED HELD-OUT GRIDS  (2 grids × 10 runs each)
+────────────────────────────────────────────────────────────────────────────────
+
+  simple_1_rect
+    AlphaZero   1/10Deterministic push enabled.
+    AlphaZero   2/10Deterministic push enabled.
+    AlphaZero   3/10Deterministic push enabled.
+    AlphaZero   4/10Deterministic push enabled.
+    AlphaZero   5/10Deterministic push enabled.
+    AlphaZero   6/10Deterministic push enabled.
+    AlphaZero   7/10Deterministic push enabled.
+    AlphaZero   8/10Deterministic push enabled.
+    AlphaZero   9/10Deterministic push enabled.
+    AlphaZero   10/10Deterministic push enabled.
+
+    VanillaMCTS 1/10Deterministic push enabled.
+    VanillaMCTS 2/10Deterministic push enabled.
+    VanillaMCTS 3/10Deterministic push enabled.
+    VanillaMCTS 4/10Deterministic push enabled.
+    VanillaMCTS 5/10Deterministic push enabled.
+    VanillaMCTS 6/10Deterministic push enabled.
+    VanillaMCTS 7/10Deterministic push enabled.
+    VanillaMCTS 8/10Deterministic push enabled.
+    VanillaMCTS 9/10Deterministic push enabled.
+    VanillaMCTS 10/10Deterministic push enabled.
+
+
+════════════════════════════════════════════════════════════════════════════════
+  simple_1_rect  optimal=1.892   (10 runs on this grid)
+════════════════════════════════════════════════════════════════════════════════
+  Metric                       AlphaZero    Vanilla MCTS     Δ AZ−MCTS
+  ────────────────────────────────────────────────────────────────────────
+  Success Rate              100.00±0.00%    100.00±0.00%  +     0.00%
+  Return                      1.89±0.00      1.89±0.00  +     0.00
+  Coverage                  100.00±0.00%    100.00±0.00%  +     0.00%
+  Num Pushes                  1.00±0.00      1.00±0.00  +     0.00
+  Path Length                15.00±0.00     15.00±0.00  +     0.00
+  Time / episode              0.27±0.07s      0.24±0.11s  +     0.04s
+  Frac of Optimal                100.0%         100.0%
+  Speedup (MCTS/AZ)                0.86x  (AZ is 0.9x faster)
+
+  simple_1_rect_45
+    AlphaZero   1/10Deterministic push enabled.
+    AlphaZero   2/10Deterministic push enabled.
+    AlphaZero   3/10Deterministic push enabled.
+    AlphaZero   4/10Deterministic push enabled.
+    AlphaZero   5/10Deterministic push enabled.
+    AlphaZero   6/10Deterministic push enabled.
+    AlphaZero   7/10Deterministic push enabled.
+    AlphaZero   8/10Deterministic push enabled.
+    AlphaZero   9/10Deterministic push enabled.
+    AlphaZero   10/10Deterministic push enabled.
+
+    VanillaMCTS 1/10Deterministic push enabled.
+    VanillaMCTS 2/10Deterministic push enabled.
+    VanillaMCTS 3/10Deterministic push enabled.
+    VanillaMCTS 4/10Deterministic push enabled.
+    VanillaMCTS 5/10Deterministic push enabled.
+    VanillaMCTS 6/10Deterministic push enabled.
+    VanillaMCTS 7/10Deterministic push enabled.
+    VanillaMCTS 8/10Deterministic push enabled.
+    VanillaMCTS 9/10Deterministic push enabled.
+    VanillaMCTS 10/10Deterministic push enabled.
+
+
+════════════════════════════════════════════════════════════════════════════════
+  simple_1_rect_45  optimal=2.061   (10 runs on this grid)
+════════════════════════════════════════════════════════════════════════════════
+  Metric                       AlphaZero    Vanilla MCTS     Δ AZ−MCTS
+  ────────────────────────────────────────────────────────────────────────
+  Success Rate              100.00±0.00%    100.00±0.00%  +     0.00%
+  Return                      2.06±0.00      2.06±0.00  +     0.00
+  Coverage                  100.00±0.00%    100.00±0.00%  +     0.00%
+  Num Pushes                  1.00±0.00      1.00±0.00  +     0.00
+  Path Length                11.66±0.00     11.66±0.00  +     0.00
+  Time / episode              0.38±0.07s      0.22±0.11s  +     0.16s
+  Frac of Optimal                100.0%         100.0%
+  Speedup (MCTS/AZ)                0.58x  (AZ is 0.6x faster)
+
+────────────────────────────────────────────────────────────────────────────────
+  DISTRIBUTION: 1_rect_occupancy_grids_test_gs10  (100 grids × 1 run each)
+  dir: /home/lilach/Documents/earth_moving/earth_moving/clutter/alphazero/data/deterministic/1_rect_occupancy_grids_test_gs10
+────────────────────────────────────────────────────────────────────────────────
+  [1/100] occ_0096  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [2/100] occ_0079  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [3/100] occ_0077  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [4/100] occ_0053  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [5/100] occ_0071  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [6/100] occ_0069  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [7/100] occ_0065  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [8/100] occ_0087  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [9/100] occ_0045  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [10/100] occ_0060  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [11/100] occ_0074  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [12/100] occ_0004  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [13/100] occ_0059  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [14/100] occ_0066  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [15/100] occ_0007  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [16/100] occ_0086  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [17/100] occ_0008  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [18/100] occ_0033  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [19/100] occ_0088  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [20/100] occ_0030  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [21/100] occ_0062  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [22/100] occ_0028  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [23/100] occ_0016  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [24/100] occ_0081  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [25/100] occ_0017  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [26/100] occ_0018  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [27/100] occ_0070  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [28/100] occ_0049  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [29/100] occ_0098  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [30/100] occ_0095  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [31/100] occ_0032  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [32/100] occ_0084  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [33/100] occ_0010  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [34/100] occ_0027  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [35/100] occ_0094  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [36/100] occ_0014  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [37/100] occ_0056  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [38/100] occ_0025  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [39/100] occ_0038  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [40/100] occ_0031  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [41/100] occ_0020  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [42/100] occ_0023  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [43/100] occ_0092  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [44/100] occ_0029  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [45/100] occ_0089  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [46/100] occ_0083  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [47/100] occ_0043  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [48/100] occ_0099  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [49/100] occ_0076  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [50/100] occ_0002  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [51/100] occ_0093  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [52/100] occ_0058  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [53/100] occ_0091  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [54/100] occ_0046  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [55/100] occ_0054  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [56/100] occ_0022  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [57/100] occ_0015  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [58/100] occ_0012  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [59/100] occ_0057  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [60/100] occ_0026  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [61/100] occ_0021  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [62/100] occ_0001  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [63/100] occ_0067  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [64/100] occ_0080  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [65/100] occ_0051  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [66/100] occ_0036  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [67/100] occ_0006  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [68/100] occ_0037  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [69/100] occ_0085  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [70/100] occ_0044  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [71/100] occ_0040  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [72/100] occ_0055  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [73/100] occ_0005  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [74/100] occ_0041  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [75/100] occ_0064  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [76/100] occ_0035  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [77/100] occ_0050  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [78/100] occ_0052  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [79/100] occ_0034  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [80/100] occ_0009  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [81/100] occ_0097  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [82/100] occ_0011  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [83/100] occ_0003  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [84/100] occ_0047  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [85/100] occ_0090  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [86/100] occ_0039  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [87/100] occ_0048  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [88/100] occ_0068  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [89/100] occ_0024  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [90/100] occ_0063  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [91/100] occ_0042  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [92/100] occ_0061  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [93/100] occ_0072  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [94/100] occ_0073  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [95/100] occ_0075  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [96/100] occ_0000  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [97/100] occ_0078  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [98/100] occ_0019  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [99/100] occ_0082  Deterministic push enabled.
+ADeterministic push enabled.
+M
+  [100/100] occ_0013  Deterministic push enabled.
+ADeterministic push enabled.
+M
+
+════════════════════════════════════════════════════════════════════════════════
+  1_rect_occupancy_grids_test_gs10  (100 grids)   (100 grids × 1 run = 100 episodes)
+════════════════════════════════════════════════════════════════════════════════
+  Metric                       AlphaZero    Vanilla MCTS     Δ AZ−MCTS
+  ────────────────────────────────────────────────────────────────────────
+  Success Rate              100.00±0.00%    100.00±0.00%  +     0.00%
+  Return                      1.87±0.19      1.83±0.22  +     0.04
+  Coverage                  100.00±0.00%    100.00±0.00%  +     0.00%
+  Num Pushes                  1.23±0.42      1.12±0.32  +     0.11
+  Path Length                15.95±4.21     17.02±5.79      -1.07
+  Time / episode              0.48±0.25s      0.23±0.14s  +     0.25s
+  Speedup (MCTS/AZ)                0.49x  (AZ is 0.5x faster)
+
+════════════════════════════════════════════════════════════════════════════════
+  Vanilla MCTS: random rollouts, undiscounted returns (terminal-only env reward).
+  AlphaZero: undiscounted terminal reward + learned value function.
+  Both episode_return values use the env's get_terminal_reward (identical formula).
+════════════════════════════════════════════════════════════════════════════════
+

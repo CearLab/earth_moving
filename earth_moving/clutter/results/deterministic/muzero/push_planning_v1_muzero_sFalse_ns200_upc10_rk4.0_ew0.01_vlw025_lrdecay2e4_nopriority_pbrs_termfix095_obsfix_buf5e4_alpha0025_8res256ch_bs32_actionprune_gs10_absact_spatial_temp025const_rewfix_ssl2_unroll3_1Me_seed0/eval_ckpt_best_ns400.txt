@@ -1,0 +1,172 @@
+
+Checkpoint:        ./data_mz/push_planning_v1_muzero_sFalse_ns200_upc10_rk4.0_ew0.01_vlw025_lrdecay2e4_nopriority_pbrs_termfix095_obsfix_buf5e4_alpha0025_8res256ch_bs32_actionprune_gs10_absact_spatial_temp025const_rewfix_ssl2_unroll3_1Me_seed0/ckpt/ckpt_best.pth.tar
+Model config:      auto-detected next to ckpt
+                   /home/lilach/Documents/earth_moving/earth_moving/algorithms/LightZero/data_mz/push_planning_v1_muzero_sFalse_ns200_upc10_rk4.0_ew0.01_vlw025_lrdecay2e4_nopriority_pbrs_termfix095_obsfix_buf5e4_alpha0025_8res256ch_bs32_actionprune_gs10_absact_spatial_temp025const_rewfix_ssl2_unroll3_1Me_seed0/total_config.py
+Policy type:       muzero
+MCTS simulations:  400
+Eval distribution: deterministic
+Fixed grids dir:   /home/lilach/Documents/earth_moving/earth_moving/clutter/alphazero/data/deterministic/eval_grids_10gs
+Train grids dir:   /home/lilach/Documents/earth_moving/earth_moving/clutter/alphazero/data/deterministic/1_rect_occupancy_grids_gs10
+Optimal returns:   {'simple_1_rect': 1.892, 'simple_1_rect_45': 2.061}
+Deterministic push enabled.
+Deterministic push enabled.
+
+──────────────────────────────────────────────────────────────────────
+  FIXED HELD-OUT GRIDS  (2 grids × 10 runs)   (n=20 episodes)
+──────────────────────────────────────────────────────────────────────
+  Metric                           Mean      ±Std       Min       Max
+  ────────────────────────────────────────────────────────────────
+  Success Rate                  60.000%   48.990%    0.000%  100.000%
+  Episode Return                 1.015    0.691    0.216    1.698
+  Final Coverage                89.000%   13.748%   70.000%  100.000%
+  Num Pushes                     2.500    0.500    2.000    3.000
+  Total Path Length             39.889   19.894   19.638   68.648
+  Coverage / Push               38.000%   12.311%   23.333%   50.000%
+  Regret vs Optimal              0.962    0.610    0.363    1.676
+  Fraction of Optimal           50.001%   33.009%   11.430%   82.381%
+
+──────────────────────────────────────────────────────────────────────
+  PER FIXED GRID BREAKDOWN
+
+──────────────────────────────────────────────────────────────────────
+  simple_1_rect   (n=10 episodes)
+──────────────────────────────────────────────────────────────────────
+  Metric                           Mean      ±Std       Min       Max
+  ────────────────────────────────────────────────────────────────
+  Success Rate                  20.000%   40.000%    0.000%  100.000%
+  Episode Return                 0.351    0.264    0.216    0.910
+  Final Coverage                78.000%   11.662%   70.000%  100.000%
+  Num Pushes                     3.000    0.000    3.000    3.000
+  Total Path Length             59.558    3.842   57.276   68.648
+  Coverage / Push               26.000%    3.887%   23.333%   33.333%
+  Regret vs Optimal              1.541    0.264    0.982    1.676
+  Fraction of Optimal           18.559%   13.934%   11.430%   48.090%
+
+──────────────────────────────────────────────────────────────────────
+  simple_1_rect_45   (n=10 episodes)
+──────────────────────────────────────────────────────────────────────
+  Metric                           Mean      ±Std       Min       Max
+  ────────────────────────────────────────────────────────────────
+  Success Rate                 100.000%    0.000%  100.000%  100.000%
+  Episode Return                 1.679    0.058    1.505    1.698
+  Final Coverage               100.000%    0.000%  100.000%  100.000%
+  Num Pushes                     2.000    0.000    2.000    2.000
+  Total Path Length             20.220    1.744   19.638   25.453
+  Coverage / Push               50.000%    0.000%   50.000%   50.000%
+  Regret vs Optimal              0.382    0.058    0.363    0.556
+  Fraction of Optimal           81.443%    2.814%   73.000%   82.381%
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+Deterministic push enabled.
+
+──────────────────────────────────────────────────────────────────────
+  TRAINING DISTRIBUTION  (100 grids × 1 episode)   (n=100 episodes)
+──────────────────────────────────────────────────────────────────────
+  Metric                           Mean      ±Std       Min       Max
+  ────────────────────────────────────────────────────────────────
+  Success Rate                  85.000%   35.707%    0.000%  100.000%
+  Episode Return                 1.093    0.448    0.181    2.043
+  Final Coverage                96.932%    8.189%   62.500%  100.000%
+  Num Pushes                     2.500    0.592    1.000    3.000
+  Total Path Length             41.700   15.392   12.000   78.060
+  Coverage / Push               42.311%   16.163%   20.833%  100.000%
+
+Saved report: /home/lilach/Documents/earth_moving/earth_moving/clutter/results/deterministic/muzero/push_planning_v1_muzero_sFalse_ns200_upc10_rk4.0_ew0.01_vlw025_lrdecay2e4_nopriority_pbrs_termfix095_obsfix_buf5e4_alpha0025_8res256ch_bs32_actionprune_gs10_absact_spatial_temp025const_rewfix_ssl2_unroll3_1Me_seed0/eval_ckpt_best_ns400.txt
+Saved episodes CSV: /home/lilach/Documents/earth_moving/earth_moving/clutter/results/deterministic/muzero/push_planning_v1_muzero_sFalse_ns200_upc10_rk4.0_ew0.01_vlw025_lrdecay2e4_nopriority_pbrs_termfix095_obsfix_buf5e4_alpha0025_8res256ch_bs32_actionprune_gs10_absact_spatial_temp025const_rewfix_ssl2_unroll3_1Me_seed0/eval_ckpt_best_ns400.csv
