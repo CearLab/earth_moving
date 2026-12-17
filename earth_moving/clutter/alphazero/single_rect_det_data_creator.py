@@ -60,13 +60,18 @@ def main() -> None:
     length_range = (0.2, 0.8)
     width_range = (0.05, 0.1)
     angle_options = np.linspace(0, np.pi, 9)
-    grid_size = 20
+    grid_size = 10  # lower resolution -> smaller action space (4*gs*9) and state (gs x gs)
     push_width = 0.2
     particle_radius_world = 0.005
     bounding_box = np.array([[0.0, 0.0], [1.0, 1.0]])
-    stochasticity = False
+    stochasticity = True
     binary_grid = not stochasticity
-    rng = np.random.default_rng()
+
+    # Seed=None (original training set, unknown OS seed).
+    # Use a fixed integer here for a reproducible held-out test set, e.g. seed=999.
+    # seed = None
+    seed = 999
+    rng = np.random.default_rng(seed)
 
     boundary_points = build_boundary_points(grid_size)
     preprocess = PreprocessEnvironment(
@@ -77,7 +82,13 @@ def main() -> None:
         binary_grid=binary_grid,
     )
 
-    out_dir = Path(__file__).parent / "data" / "deterministic" / "1_rect_occupancy_grids"
+    # Use a different subfolder for the held-out test set so training data is never overwritten.
+    # Training set:  "1_rect_occupancy_grids"
+    # Test set:      "1_rect_occupancy_grids_test"
+    out_dir = Path(__file__).parent / "data" / "stochastic" / "1_rect_occupancy_grids_gs10_test"
+    # out_dir = Path(__file__).parent / "data" / "deterministic" / "1_rect_occupancy_grids_gs10"
+    # out_dir = Path(__file__).parent / "data" / "deterministic" / "1_rect_occupancy_grids"
+    # out_dir = Path(__file__).parent / "data" / "deterministic" / "1_rect_occupancy_grids_test"
     out_dir.mkdir(parents=True, exist_ok=True)
 
     for idx in range(num_grids):
@@ -101,11 +112,29 @@ def main() -> None:
             particle_radius_world=particle_radius_world,
         )
         occ_grid, _ = preprocess.binary_img_to_grid(density_grid)
-        occ_grid2, _ = preprocess.particles_to_grid(particles)
+        # occ_grid2, _ = preprocess.particles_to_grid(particles)
 
-        np.save(out_dir / f"occ_{idx:04d}.npy", occ_grid.astype(np.uint8))
+        if binary_grid:
+            np.save(out_dir / f"occ_{idx:04d}.npy", occ_grid.astype(np.uint8))
+        else:
+            np.save(out_dir / f"occ_{idx:04d}.npy", occ_grid.astype(np.float32))
+
         save_grid_png(density_grid, out_dir / "vis" / f"img_{idx:04d}.png")
         preprocess.draw_grid_environment(occ_grid, save_path=out_dir / "vis" / f"occ_{idx:04d}.png")
+
+    # ── duplicate check against training set ─────────────────────────────────
+    train_dir = Path(__file__).parent / "data" / "stochastic" / "1_rect_occupancy_grids_gs10"
+    if out_dir != train_dir and train_dir.exists():
+        train_hashes = {
+            hash(np.load(p).tobytes())
+            for p in train_dir.glob("*.npy")
+        }
+        new_files = sorted(out_dir.glob("*.npy"))
+        duplicates = [p.name for p in new_files if hash(np.load(p).tobytes()) in train_hashes]
+        if duplicates:
+            print(f"WARNING: {len(duplicates)} exact duplicate(s) found in training set: {duplicates}")
+        else:
+            print(f"OK: all {len(new_files)} new grids are distinct from the {len(train_hashes)} training grids.")
 
 
 if __name__ == "__main__":
