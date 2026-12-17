@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<robot name="pebble">
+  <material name="black"><color rgba="0.15 0.15 0.15 1.0"/></material>
+  <link name="pebbles_link">
+    <visual><origin xyz="0 0 0" rpy="0 0 0"/><geometry><box size="0.02 0.02 0.02"/></geometry><material name="black"/></visual>
+    <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><box size="0.02 0.02 0.02"/></geometry></collision>
+    <inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="0.002"/>
+      <inertia ixx="1.33333e-07" ixy="0" ixz="0" iyy="1.33333e-07" iyz="0" izz="1.33333e-07"/></inertial>
+  </link>
+</robot>
