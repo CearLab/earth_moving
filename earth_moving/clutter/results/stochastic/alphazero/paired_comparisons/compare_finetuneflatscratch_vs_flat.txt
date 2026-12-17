@@ -1,0 +1,28 @@
+
+ALL EPISODES
+  run                      success    return  coverage    pushes    length
+  ------------------------------------------------------------------------
+  flat                      91.67%      0.95     97.32      4.15     64.07
+  angled_3a                 93.00%      1.10     97.97      4.02     58.02
+
+SUCCESSFUL EPISODES ONLY
+  run                     episodes    return  coverage    pushes    length
+  ------------------------------------------------------------------------
+  flat                     275/300      1.01     98.64      4.08     63.68
+  angled_3a                279/300      1.16     99.03      3.94     56.98
+
+GRIDS BOTH SOLVE IN EVERY RUN: flat vs angled_3a
+  run                        grids    return  coverage    pushes    length
+  ------------------------------------------------------------------------
+  flat                          89      1.02     98.70      4.05     63.07
+  angled_3a                     89      1.18     99.09      3.90     56.02
+
+PAIRED DIFFERENCE PER GRID: angled_3a minus flat
+  metric           grids  mean diff              95% CI   better/tied/worse
+  -------------------------------------------------------------------------
+  success        100 all     +0.013    [-0.023, +0.053]              4/94/2
+  return         100 all     +0.148    [+0.106, +0.192]             72/7/21
+  coverage       100 all     +0.650    [+0.193, +1.227]             64/9/27
+  pushes         89 both     -0.154    [-0.273, -0.041]            29/48/12
+  length         89 both     -7.049    [-9.633, -4.691]            55/13/21
+  all = every shared grid, both = grids both solve in every run

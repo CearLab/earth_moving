@@ -1,0 +1,827 @@
+
+Checkpoint:       data_az/push_planning_v1_alphazero_sTrue_ns400_upc10_rk4.0_ew0.01_lr0001_vw15_rn01_100grid_1rect_gs10_mp3_prune_absact_obsfix_rewfix_ptree_spmod_qnorm_seed0/ckpt/ckpt_best.pth.tar
+Simulations/step: 400  (matched for both planners)
+Fixed eval runs:  10 per grid
+Train set:        ON  (100 grids × 3 run each, from ckpt config)
+Test set:         ON  (100 grids × 3 run each, sibling _test from ckpt config)
+Note: episode_return uses the env's own get_terminal_reward for both planners.
+Run config:       data_az/push_planning_v1_alphazero_sTrue_ns400_upc10_rk4.0_ew0.01_lr0001_vw15_rn01_100grid_1rect_gs10_mp3_prune_absact_obsfix_rewfix_ptree_spmod_qnorm_seed0/total_config.py  (from ckpt dir — arch + env params match ckpt)
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+[ptree_az MCTS] min-max Q-normalization: ENABLED
+
+────────────────────────────────────────────────────────────────────────────────
+  FIXED HELD-OUT GRIDS  (2 grids × 10 runs each)
+────────────────────────────────────────────────────────────────────────────────
+
+  edge_1_rect
+    AlphaZero   1/10Stochastic push enabled.
+    AlphaZero   2/10Stochastic push enabled.
+    AlphaZero   3/10Stochastic push enabled.
+    AlphaZero   4/10Stochastic push enabled.
+    AlphaZero   5/10Stochastic push enabled.
+    AlphaZero   6/10Stochastic push enabled.
+    AlphaZero   7/10Stochastic push enabled.
+    AlphaZero   8/10Stochastic push enabled.
+    AlphaZero   9/10Stochastic push enabled.
+    AlphaZero   10/10Stochastic push enabled.
+
+    VanillaMCTS 1/10Stochastic push enabled.
+    VanillaMCTS 2/10Stochastic push enabled.
+    VanillaMCTS 3/10Stochastic push enabled.
+    VanillaMCTS 4/10Stochastic push enabled.
+    VanillaMCTS 5/10Stochastic push enabled.
+    VanillaMCTS 6/10Stochastic push enabled.
+    VanillaMCTS 7/10Stochastic push enabled.
+    VanillaMCTS 8/10Stochastic push enabled.
+    VanillaMCTS 9/10Stochastic push enabled.
+    VanillaMCTS 10/10Stochastic push enabled.
+
+
+════════════════════════════════════════════════════════════════════════════════
+  edge_1_rect  optimal=2.412   (10 runs on this grid)
+════════════════════════════════════════════════════════════════════════════════
+  Metric                       AlphaZero    Vanilla MCTS     Δ AZ−MCTS
+  ────────────────────────────────────────────────────────────────────────
+  Success Rate              100.00±0.00%    100.00±0.00%  +     0.00%
+  Return                      2.41±0.00      2.33±0.10  +     0.08
+  Coverage                  100.00±0.00%     99.80±0.31%  +     0.20%
+  Num Pushes                  1.00±0.00      1.00±0.00  +     0.00
+  Path Length                 6.25±0.00      6.46±0.62      -0.21
+  Time / episode              4.10±0.11s      0.86±0.17s  +     3.23s
+  Frac of Optimal                100.0%          96.6%
+  Speedup (MCTS/AZ)                0.21x  (AZ is 0.2x faster)
+
+  mid_1_rect
+    AlphaZero   1/10Stochastic push enabled.
+    AlphaZero   2/10Stochastic push enabled.
+    AlphaZero   3/10Stochastic push enabled.
+    AlphaZero   4/10Stochastic push enabled.
+    AlphaZero   5/10Stochastic push enabled.
+    AlphaZero   6/10Stochastic push enabled.
+    AlphaZero   7/10Stochastic push enabled.
+    AlphaZero   8/10Stochastic push enabled.
+    AlphaZero   9/10Stochastic push enabled.
+    AlphaZero   10/10Stochastic push enabled.
+
+    VanillaMCTS 1/10Stochastic push enabled.
+    VanillaMCTS 2/10Stochastic push enabled.
+    VanillaMCTS 3/10Stochastic push enabled.
+    VanillaMCTS 4/10Stochastic push enabled.
+    VanillaMCTS 5/10Stochastic push enabled.
+    VanillaMCTS 6/10Stochastic push enabled.
+    VanillaMCTS 7/10Stochastic push enabled.
+    VanillaMCTS 8/10Stochastic push enabled.
+    VanillaMCTS 9/10Stochastic push enabled.
+    VanillaMCTS 10/10Stochastic push enabled.
+
+
+════════════════════════════════════════════════════════════════════════════════
+  mid_1_rect  optimal=1.916   (10 runs on this grid)
+════════════════════════════════════════════════════════════════════════════════
+  Metric                       AlphaZero    Vanilla MCTS     Δ AZ−MCTS
+  ────────────────────────────────────────────────────────────────────────
+  Success Rate              100.00±0.00%    100.00±0.00%  +     0.00%
+  Return                      1.92±0.00      1.89±0.09  +     0.03
+  Coverage                  100.00±0.00%     99.89±0.33%  +     0.11%
+  Num Pushes                  1.00±0.00      1.00±0.00  +     0.00
+  Path Length                14.49±0.00     14.49±0.00  +     0.00
+  Time / episode              3.85±0.48s      0.82±0.22s  +     3.03s
+  Frac of Optimal                100.0%          98.5%
+  Speedup (MCTS/AZ)                0.21x  (AZ is 0.2x faster)
+
+WARNING: --test_set: derived test dir does not exist: /home/lilach/Documents/earth_moving/earth_moving/clutter/alphazero/data/stochastic/1_rect_occupancy_grids_gs10_test; skipping (pass it explicitly via --grids_dir <abs path> if it lives elsewhere).
+
+────────────────────────────────────────────────────────────────────────────────
+  DISTRIBUTION: train_set:1_rect_occupancy_grids_gs10  (100 grids × 3 run each)
+  dir: /home/lilach/Documents/earth_moving/earth_moving/clutter/alphazero/data/stochastic/1_rect_occupancy_grids_gs10
+────────────────────────────────────────────────────────────────────────────────
+  [1/100] occ_0096  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [2/100] occ_0079  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [3/100] occ_0077  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [4/100] occ_0053  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [5/100] occ_0071  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [6/100] occ_0069  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [7/100] occ_0065  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [8/100] occ_0087  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [9/100] occ_0045  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [10/100] occ_0060  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [11/100] occ_0074  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [12/100] occ_0004  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [13/100] occ_0059  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [14/100] occ_0066  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [15/100] occ_0007  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [16/100] occ_0086  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [17/100] occ_0008  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [18/100] occ_0033  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [19/100] occ_0088  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [20/100] occ_0030  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [21/100] occ_0062  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [22/100] occ_0028  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [23/100] occ_0016  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [24/100] occ_0081  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [25/100] occ_0017  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [26/100] occ_0018  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [27/100] occ_0070  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [28/100] occ_0049  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [29/100] occ_0098  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [30/100] occ_0095  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [31/100] occ_0032  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [32/100] occ_0084  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [33/100] occ_0010  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [34/100] occ_0027  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [35/100] occ_0094  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [36/100] occ_0014  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [37/100] occ_0056  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [38/100] occ_0025  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [39/100] occ_0038  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [40/100] occ_0031  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [41/100] occ_0020  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [42/100] occ_0023  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [43/100] occ_0092  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [44/100] occ_0029  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [45/100] occ_0089  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [46/100] occ_0083  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [47/100] occ_0043  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [48/100] occ_0099  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [49/100] occ_0076  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [50/100] occ_0002  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [51/100] occ_0093  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [52/100] occ_0058  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [53/100] occ_0091  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [54/100] occ_0046  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [55/100] occ_0054  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [56/100] occ_0022  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [57/100] occ_0015  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [58/100] occ_0012  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [59/100] occ_0057  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [60/100] occ_0026  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [61/100] occ_0021  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [62/100] occ_0001  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [63/100] occ_0067  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [64/100] occ_0080  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [65/100] occ_0051  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [66/100] occ_0036  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [67/100] occ_0006  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [68/100] occ_0037  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [69/100] occ_0085  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [70/100] occ_0044  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [71/100] occ_0040  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [72/100] occ_0055  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [73/100] occ_0005  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [74/100] occ_0041  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [75/100] occ_0064  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [76/100] occ_0035  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [77/100] occ_0050  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [78/100] occ_0052  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [79/100] occ_0034  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [80/100] occ_0009  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [81/100] occ_0097  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [82/100] occ_0011  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [83/100] occ_0003  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [84/100] occ_0047  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [85/100] occ_0090  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [86/100] occ_0039  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [87/100] occ_0048  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [88/100] occ_0068  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [89/100] occ_0024  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [90/100] occ_0063  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [91/100] occ_0042  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [92/100] occ_0061  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [93/100] occ_0072  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [94/100] occ_0073  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [95/100] occ_0075  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [96/100] occ_0000  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [97/100] occ_0078  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [98/100] occ_0019  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [99/100] occ_0082  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+  [100/100] occ_0013  Stochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+AStochastic push enabled.
+MStochastic push enabled.
+MStochastic push enabled.
+M
+
+════════════════════════════════════════════════════════════════════════════════
+  train_set:1_rect_occupancy_grids_gs10  (100 grids)   (100 grids × 3 runs = 300 episodes)
+════════════════════════════════════════════════════════════════════════════════
+  Metric                       AlphaZero    Vanilla MCTS     Δ AZ−MCTS
+  ────────────────────────────────────────────────────────────────────────
+  Success Rate               98.00±14.00%     81.67±38.69%  +    16.33%
+  Return                      1.29±0.43      1.00±0.48  +     0.28
+  Coverage                   98.99±2.32%     95.53±7.41%  +     3.45%
+  Num Pushes                  2.46±0.57      2.38±0.62  +     0.08
+  Path Length                31.11±14.10     33.79±13.31      -2.68
+  Time / episode             20.69±11.12s      2.18±0.68s  +    18.52s
+  Speedup (MCTS/AZ)                0.11x  (AZ is 0.1x faster)
+
+════════════════════════════════════════════════════════════════════════════════
+  Vanilla MCTS: random rollouts, undiscounted returns (terminal-only env reward).
+  AlphaZero: undiscounted terminal reward + learned value function.
+  Both episode_return values use the env's get_terminal_reward (identical formula).
+════════════════════════════════════════════════════════════════════════════════
+

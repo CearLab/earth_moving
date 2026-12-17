@@ -1,0 +1,67 @@
+
+══════════════════════════════════════════════════════════════════════════════
+  ALL-ALGORITHMS COMPARISON
+══════════════════════════════════════════════════════════════════════════════
+  Eval regime:      stochastic  (dynamics: stochastic)
+  reward_k:         4.0   grid_size: 10  push_width: 0.2  max_pushes: 3  cov_thresh: 0.95
+  Fixed grids:      /home/lilach/Documents/earth_moving/earth_moving/clutter/alphazero/data/stochastic/eval_grids_10gs  (2 grids × 10 runs)
+  Matched sims:     10000 (models), 10000 (vanilla)
+  Optimal returns:  {'edge_1_rect': 2.412, 'mid_1_rect': 1.916}
+  episode_return uses the env's get_terminal_reward for every planner (identical formula).
+
+  Resolving checkpoints (defaults ON):
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+[ptree_az MCTS] min-max Q-normalization: ENABLED
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+[ptree_az MCTS] min-max Q-normalization: ENABLED
+  [default mz_det: /home/lilach/Documents/earth_moving/earth_moving/algorithms/LightZero/data_mz/push_planning_v1_muzero_sFalse_ns200_upc10_rk4.0_ew0.01_vlw025_lrdecay2e4_nopriority_pbrs_termfix095_obsfix_buf5e4_alpha0025_8res256ch_bs32_actionprune_gs10_absact_spatial_temp025const_rewfix_ssl2_unroll3_1Me_seed0/ckpt/ckpt_best.pth.tar  (4 matches → newest)]
+  [default stmz: /home/lilach/Documents/earth_moving/earth_moving/algorithms/LightZero/data_stochastic_mz/push_planning_v1_stochastic_muzero_cm-learned_sTrue_ns200_upc10_rk4.0_cs2_vlw025_lrdecay2e4_nopriority_pbrs_termfix095_obsfix_buf5e4_alpha0025_4res128ch_actionprune_gs10_absact_spatial_temp1to025dec2e4_rewfix_ssl2_unroll3_1Me_seed0/ckpt/ckpt_best.pth.tar  (5 matches → newest)]
+[StochasticMuZeroModel] discrete_action_encoding_type=spatial
+[StochasticMuZeroModel] chance_encoding_type=one_hot
+[StochasticMuZeroPolicy] chance mode: LEARNED codes, encoder TRAINS via ST gradient (Option A)
+  Planners:         AZ-det, AZ-stoch, MZ-det, STMZ, Vanilla
+
+  grid: edge_1_rect
+    AZ-det …Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+ done
+    AZ-stoch …Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+ done
+    MZ-det …Stochastic push enabled.

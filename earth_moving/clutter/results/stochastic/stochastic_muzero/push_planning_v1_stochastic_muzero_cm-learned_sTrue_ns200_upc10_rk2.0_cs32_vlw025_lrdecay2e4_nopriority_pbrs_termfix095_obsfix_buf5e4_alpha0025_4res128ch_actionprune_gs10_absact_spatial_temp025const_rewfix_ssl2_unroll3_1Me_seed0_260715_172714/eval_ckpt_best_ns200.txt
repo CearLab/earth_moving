@@ -1,0 +1,172 @@
+
+Checkpoint:       ./data_stochastic_mz/push_planning_v1_stochastic_muzero_cm-learned_sTrue_ns200_upc10_rk2.0_cs32_vlw025_lrdecay2e4_nopriority_pbrs_termfix095_obsfix_buf5e4_alpha0025_4res128ch_actionprune_gs10_absact_spatial_temp025const_rewfix_ssl2_unroll3_1Me_seed0_260715_172714/ckpt/ckpt_best.pth.tar
+Algo:             stochastic_muzero
+MCTS simulations: 200
+Fixed grids dir:  /home/lilach/Documents/earth_moving/earth_moving/clutter/alphazero/data/stochastic/eval_grids_10gs
+Train grids dir:  /home/lilach/Documents/earth_moving/earth_moving/clutter/alphazero/data/stochastic/1_rect_occupancy_grids_gs10
+Optimal returns:  {'edge_1_rect': 2.674, 'mid_1_rect': 2.3385}
+[StochasticMuZeroModel] discrete_action_encoding_type=spatial
+[StochasticMuZeroModel] chance_encoding_type=one_hot
+[StochasticMuZeroPolicy] chance mode: LEARNED codes, encoder TRAINS via ST gradient (Option A)
+Stochastic push enabled.
+Stochastic push enabled.
+
+──────────────────────────────────────────────────────────────────────
+  FIXED HELD-OUT GRIDS  (2 grids × 10 runs)   (n=20 episodes)
+──────────────────────────────────────────────────────────────────────
+  Metric                           Mean      ±Std       Min       Max
+  ────────────────────────────────────────────────────────────────
+  Success Rate                 100.000%    0.000%  100.000%  100.000%
+  Episode Return                 1.752    0.018    1.706    1.819
+  Final Coverage               100.000%    0.000%  100.000%  100.000%
+  Num Pushes                     3.000    0.000    3.000    3.000
+  Total Path Length             36.500    0.911   33.240   38.824
+  Coverage / Push               33.333%    0.000%   33.333%   33.333%
+  Regret vs Optimal              0.754    0.171    0.585    0.968
+  Fraction of Optimal           70.217%    4.821%   63.815%   74.988%
+
+──────────────────────────────────────────────────────────────────────
+  PER FIXED GRID BREAKDOWN
+
+──────────────────────────────────────────────────────────────────────
+  edge_1_rect   (n=10 episodes)
+──────────────────────────────────────────────────────────────────────
+  Metric                           Mean      ±Std       Min       Max
+  ────────────────────────────────────────────────────────────────
+  Success Rate                 100.000%    0.000%  100.000%  100.000%
+  Episode Return                 1.750    0.026    1.706    1.819
+  Final Coverage               100.000%    0.000%  100.000%  100.000%
+  Num Pushes                     3.000    0.000    3.000    3.000
+  Total Path Length             36.600    1.280   33.240   38.824
+  Coverage / Push               33.333%    0.000%   33.333%   33.333%
+  Regret vs Optimal              0.924    0.026    0.855    0.968
+  Fraction of Optimal           65.445%    0.973%   63.815%   68.034%
+
+──────────────────────────────────────────────────────────────────────
+  mid_1_rect   (n=10 episodes)
+──────────────────────────────────────────────────────────────────────
+  Metric                           Mean      ±Std       Min       Max
+  ────────────────────────────────────────────────────────────────
+  Success Rate                 100.000%    0.000%  100.000%  100.000%
+  Episode Return                 1.754    0.000    1.754    1.754
+  Final Coverage               100.000%    0.000%  100.000%  100.000%
+  Num Pushes                     3.000    0.000    3.000    3.000
+  Total Path Length             36.401    0.000   36.401   36.401
+  Coverage / Push               33.333%    0.000%   33.333%   33.333%
+  Regret vs Optimal              0.585    0.000    0.585    0.585
+  Fraction of Optimal           74.988%    0.000%   74.988%   74.988%
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+Stochastic push enabled.
+
+──────────────────────────────────────────────────────────────────────
+  TRAINING DISTRIBUTION  (100 grids × 1 episode)   (n=100 episodes)
+──────────────────────────────────────────────────────────────────────
+  Metric                           Mean      ±Std       Min       Max
+  ────────────────────────────────────────────────────────────────
+  Success Rate                  63.000%   48.280%    0.000%  100.000%
+  Episode Return                 1.025    0.583    0.266    2.099
+  Final Coverage                92.225%   11.474%   50.690%  100.000%
+  Num Pushes                     2.890    0.313    2.000    3.000
+  Total Path Length             49.014   16.023   15.153   93.770
+  Coverage / Push               32.558%    7.043%   16.897%   50.000%
+
+Saved report: /home/lilach/Documents/earth_moving/earth_moving/clutter/results/stochastic/stochastic_muzero/push_planning_v1_stochastic_muzero_cm-learned_sTrue_ns200_upc10_rk2.0_cs32_vlw025_lrdecay2e4_nopriority_pbrs_termfix095_obsfix_buf5e4_alpha0025_4res128ch_actionprune_gs10_absact_spatial_temp025const_rewfix_ssl2_unroll3_1Me_seed0_260715_172714/eval_ckpt_best_ns200.txt
+Saved episodes CSV: /home/lilach/Documents/earth_moving/earth_moving/clutter/results/stochastic/stochastic_muzero/push_planning_v1_stochastic_muzero_cm-learned_sTrue_ns200_upc10_rk2.0_cs32_vlw025_lrdecay2e4_nopriority_pbrs_termfix095_obsfix_buf5e4_alpha0025_4res128ch_actionprune_gs10_absact_spatial_temp025const_rewfix_ssl2_unroll3_1Me_seed0_260715_172714/eval_ckpt_best_ns200.csv

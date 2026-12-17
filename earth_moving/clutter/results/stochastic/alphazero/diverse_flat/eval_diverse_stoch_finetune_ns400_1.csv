@@ -1,0 +1,3 @@
+section,grid,az_success,az_return,az_coverage,az_pushes,az_length,az_time,oracle_best_reward,oracle_best_len,oracle_best_pushes,oracle_min_success_len,oracle_nodes,oracle_capped
+fixed,edge_1_rect,1.0,2.5845,0.9994,1.0,6.4554,2.5822,,,,,,
+fixed,mid_1_rect,1.0,2.2092,0.999,1.0,14.4853,2.1559,,,,,,

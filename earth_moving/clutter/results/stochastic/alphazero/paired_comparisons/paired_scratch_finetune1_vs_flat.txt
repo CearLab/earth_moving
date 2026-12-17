@@ -1,0 +1,46 @@
+
+ALL EPISODES
+  run                      success    return  coverage    pushes    length
+  ------------------------------------------------------------------------
+  flat_scratch              91.67%      0.95     97.32      4.15     64.07
+  run2                      84.00%      0.87     96.68      4.32     72.46
+  run1                      80.67%      0.86     96.12      4.25     68.08
+
+SUCCESSFUL EPISODES ONLY
+  run                     episodes    return  coverage    pushes    length
+  ------------------------------------------------------------------------
+  flat_scratch             275/300      1.01     98.64      4.08     63.68
+  run2                     252/300      0.98     98.77      4.19     70.43
+  run1                     242/300      0.99     98.56      4.07     66.00
+
+GRIDS BOTH SOLVE IN EVERY RUN: flat_scratch vs run2
+  run                        grids    return  coverage    pushes    length
+  ------------------------------------------------------------------------
+  flat_scratch                  83      1.04     98.77      3.98     62.36
+  run2                          83      0.98     98.78      4.18     70.15
+
+PAIRED DIFFERENCE PER GRID: run2 minus flat_scratch
+  metric           grids  mean diff              95% CI   better/tied/worse
+  -------------------------------------------------------------------------
+  success        100 all     -0.077    [-0.137, -0.023]             1/89/10
+  return         100 all     -0.085    [-0.132, -0.039]             31/1/68
+  coverage       100 all     -0.638    [-1.393, +0.093]             40/5/55
+  pushes         83 both     +0.193    [+0.068, +0.321]            13/40/30
+  length         83 both     +7.792   [+4.849, +10.797]             23/9/51
+  all = every shared grid, both = grids both solve in every run
+
+GRIDS BOTH SOLVE IN EVERY RUN: flat_scratch vs run1
+  run                        grids    return  coverage    pushes    length
+  ------------------------------------------------------------------------
+  flat_scratch                  78      1.05     98.78      3.94     61.57
+  run1                          78      1.00     98.62      4.04     65.62
+
+PAIRED DIFFERENCE PER GRID: run1 minus flat_scratch
+  metric           grids  mean diff              95% CI   better/tied/worse
+  -------------------------------------------------------------------------
+  success        100 all     -0.110    [-0.180, -0.047]             2/84/14
+  return         100 all     -0.095    [-0.151, -0.041]             36/1/63
+  coverage       100 all     -1.194    [-2.004, -0.407]             37/6/57
+  pushes         78 both     +0.098    [-0.060, +0.256]            13/43/22
+  length         78 both     +4.054    [+0.944, +7.141]             32/2/44
+  all = every shared grid, both = grids both solve in every run
